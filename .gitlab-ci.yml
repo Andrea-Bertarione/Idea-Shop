@@ -40,7 +40,7 @@ deploy-to-koyeb:
     - apk add --no-cache curl unzip
     - curl -fsSL https://raw.githubusercontent.com/koyeb/koyeb-cli/master/install.sh | sh
     - export PATH="/root/.koyeb/bin:$PATH"
-    - koyeb login --api-token "$KOYEB_TOKEN"
+    - koyeb login --token "$KOYEB_TOKEN"
     - koyeb service deploy update \
         --app idea-shop \
         --service idea-shop-backend \
