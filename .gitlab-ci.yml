@@ -23,7 +23,7 @@ docker-build-and-push:
   stage: docker
   services:
     - docker:dind
-    - alias:docker
+      alias:docker
   variables:
     DOCKER_HOST: tcp://docker:2375/
     DOCKER_TLS_CERTDIR: ""
