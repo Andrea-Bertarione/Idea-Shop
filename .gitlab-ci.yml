@@ -44,6 +44,7 @@ docker-build-and-push:
       hc_grace_period=5&
       hc_interval=30&
       hc_restart_limit=3&
-      hc_timeout=5'
+      hc_timeout=5' \
+      --header="Authorization:Bearer $KOYEB_TOKEN" \
   dependencies:
     - build-jar
