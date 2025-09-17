@@ -36,14 +36,10 @@ docker-build-and-push:
 deploy-to-koyeb:
   image: docker:latest
   stage: deploy
-  before_script:
-    # Install curl and unzip in docker:latest
-    - apk add --no-cache curl unzip
-    # Install Koyeb CLI
-    - curl -fsSL https://raw.githubusercontent.com/koyeb/koyeb-cli/master/install.sh | sh
-    # Authenticate
-    - koyeb login --api-token "$KOYEB_TOKEN"
   script:
+    - apk add --no-cache curl unzip
+    - curl -fsSL https://raw.githubusercontent.com/koyeb/koyeb-cli/master/install.sh | sh
+    - koyeb login --api-token "$KOYEB_TOKEN"
     - koyeb service deploy update \
         --app idea-shop \
         --service idea-shop-backend \
