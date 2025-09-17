@@ -31,7 +31,6 @@ docker-build-and-push:
     - /kaniko/executor --context . --dockerfile Dockerfile --destination docker.io/bertaforge/ideashop-backend:latest --verbosity info
     - wget --quiet --output-document=- \
       --method=GET \
-      --header='Accept: application/json' \
       --content-on-error \
       'https://app.koyeb.com/deploy?
       name=idea-shop&
