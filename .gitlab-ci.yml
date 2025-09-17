@@ -5,7 +5,9 @@ deploy_spring_app:
   stage: deploy
   image: alpine:latest
   before_script:
-    - apk add --no-cache openssh-client sshpass bash
+    - apk update
+    - apk add --update --no-cache openssh sshpass bash
+
   script:
     - mkdir -p ~/.ssh
     - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
