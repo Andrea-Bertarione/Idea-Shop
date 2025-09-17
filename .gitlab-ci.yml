@@ -46,7 +46,7 @@ deploy-to-koyeb:
 
     # Authenticate non-interactively
     - mkdir -p ~/.koyeb
-    - echo "api_token:$KOYEBI_TOKEN" > ~/.koyeb/config.yaml
+    - echo "api_token:$KOYEB_TOKEN" > ~/.koyeb/config.yaml
 
     # Deploy or update your service
     - koyeb service deploy update \
