@@ -3,10 +3,9 @@ stages:
 
 deploy_spring_app:
   stage: deploy
-  image: alpine:latest
+  image: ubuntu:22.04
   before_script:
-    - apk update
-    - apk add --update --no-cache openssh sshpass bash
+    - apt-get update && apt-get install -y openssh-client sshpass bash maven
 
   script:
     - mkdir -p ~/.ssh
