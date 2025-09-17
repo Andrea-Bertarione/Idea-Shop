@@ -34,11 +34,14 @@ docker-build-and-push:
     - build-jar
 
 deploy-to-koyeb:
-  image: koyeb/koyeb-cli:latest
+  image: 
+    name: koyeb/koyeb-cli:latest
+    entrypoint: [""]
   stage: deploy
   script:
     - koyeb login --api-token "$KOYEB_TOKEN"
-    - koyeb service deploy update \
+    - |
+      koyeb service deploy update \
         --app idea-shop \
         --service idea-shop-backend \
         --docker-image docker.io/bertaforge/ideashop-backend:latest \
@@ -51,4 +54,3 @@ deploy-to-koyeb:
         --autoscaling-idle-delay 300
   dependencies:
     - docker-build-and-push
-
