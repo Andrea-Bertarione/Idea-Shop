@@ -40,7 +40,7 @@ deploy-to-koyeb:
     # Install curl and unzip in docker:latest
     - apk add --no-cache curl unzip
     # Install Koyeb CLI
-    - curl -sSL https://cli.koyeb.com/install.sh | sh
+    - curl -fsSL https://raw.githubusercontent.com/koyeb/koyeb-cli/master/install.sh | sh
     # Authenticate
     - koyeb login --api-token "$KOYEB_TOKEN"
   script:
