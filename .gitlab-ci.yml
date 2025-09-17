@@ -34,13 +34,17 @@ docker-build-and-push:
     - build-jar
 
 deploy-to-koyeb:
-  image: koyeb/koyeb-cli:latest
-  entrypoint: [""]
+  image: docker:latest
   stage: deploy
-  script:
+  before_script:
+    # Install curl and unzip in docker:latest
+    - apk add --no-cache curl unzip
+    # Install Koyeb CLI
+    - curl -sSL https://cli.koyeb.com/install.sh | sh
+    # Authenticate
     - koyeb login --api-token "$KOYEB_TOKEN"
-    - |
-      koyeb service deploy update \
+  script:
+    - koyeb service deploy update \
         --app idea-shop \
         --service idea-shop-backend \
         --docker-image docker.io/bertaforge/ideashop-backend:latest \
