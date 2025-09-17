@@ -34,7 +34,7 @@ docker-build-and-push:
     - build-jar
 
 deploy-to-koyeb:
-  image: koyeb/cli:latest
+  image: koyeb/koyeb-cli:latest
   stage: deploy
   script:
     - koyeb login --api-token "$KOYEB_TOKEN"
