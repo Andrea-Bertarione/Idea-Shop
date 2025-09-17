@@ -29,6 +29,21 @@ docker-build-and-push:
       echo "{\"auths\":{\"https://index.docker.io/v1/\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" \
       > /kaniko/.docker/config.json
     - /kaniko/executor --context . --dockerfile Dockerfile --destination docker.io/bertaforge/ideashop-backend:latest --verbosity info
-    - wget https://app.koyeb.com/deploy?name=idea-shop&type=docker&image=docker.io%2Fbertaforge%2Fideashop-backend%3Alatest&instance_type=free&regions=fra&instances_min=0&autoscaling_sleep_idle_delay=300&env%5BPORT%5D=8080&ports=8080%3Bhttp%3B%2F&hc_protocol%5B8080%5D=tcp&hc_grace_period%5B8080%5D=5&hc_interval%5B8080%5D=30&hc_restart_limit%5B8080%5D=3&hc_timeout%5B8080%5D=5&hc_path%5B8080%5D=%2F&hc_method%5B8080%5D=get
+    - curl -sSf \
+      'https://app.koyeb.com/deploy?
+      name=idea-shop&
+      type=docker&
+      image=docker.io/bertaforge/ideashop-backend:latest&
+      instances=min=free&regions=fra&
+      instances_min=0&autoscaling_sleep_idle_delay=300&
+      env[PORT]=8080&
+      ports=8080&
+      hc_method=GET&
+      hc_path=/&
+      hc_protocol=HTTP&
+      hc_grace_period=5&
+      hc_interval=30&
+      hc_restart_limit=3&
+      hc_timeout=5' 
   dependencies:
     - build-jar
