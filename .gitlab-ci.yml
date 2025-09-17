@@ -1,22 +1,20 @@
-default:
-  image: node:16.16.0
+stages:
+  - deploy
 
-deploy_preview:
+deploy_spring_app:
   stage: deploy
-  except:
-    - main
+  image: alpine:latest
+  before_script:
+    - apk add --no-cache openssh-client sshpass bash
   script:
-    - npm install --global vercel
-    - vercel pull --yes --environment=preview --token=$VERCEL_TOKEN
-    - vercel build --token=$VERCEL_TOKEN
-    - vercel deploy --prebuilt  --token=$VERCEL_TOKEN
-
-deploy_production:
-  stage: deploy
+    - mkdir -p ~/.ssh
+    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
+    - chmod 600 ~/.ssh/id_rsa
+    - ssh-keyscan ssh-andrea-bertarione.alwaysdata.net >> ~/.ssh/known_hosts
+    - sshpass -p "$SSH_PASSWORD" ssh -o StrictHostKeyChecking=no andrea-bertarione@ssh-andrea-bertarione.alwaysdata.net "
+      cd https://gitlab2.educ.di.unito.it/t-web/idea-shop-backend/ &&
+      git pull &&
+      mvn clean spring-boot:run
+      "
   only:
     - main
-  script:
-    - npm install --global vercel
-    - vercel pull --yes --environment=production --token=$VERCEL_TOKEN
-    - vercel build --prod --token=$VERCEL_TOKEN
-    - vercel deploy --prebuilt --prod --token=$VERCEL_TOKEN
