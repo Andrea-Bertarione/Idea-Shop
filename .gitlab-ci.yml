@@ -36,11 +36,18 @@ docker-build-and-push:
 deploy-to-koyeb:
   image: docker:latest
   stage: deploy
+  dependencies:
+    - docker-build-and-push
   script:
+    # Install dependencies and Koyeb CLI
     - apk add --no-cache curl unzip
     - curl -fsSL https://raw.githubusercontent.com/koyeb/koyeb-cli/master/install.sh | sh
     - export PATH="/root/.koyeb/bin:$PATH"
+
+    # Authenticate non-interactively
     - koyeb login --token "$KOYEB_TOKEN"
+
+    # Deploy or update your service
     - koyeb service deploy update \
         --app idea-shop \
         --service idea-shop-backend \
@@ -52,5 +59,3 @@ deploy-to-koyeb:
         --region fra \
         --min-instances free \
         --autoscaling-idle-delay 300
-  dependencies:
-    - docker-build-and-push
