@@ -2,7 +2,7 @@
 FROM eclipse-temurin:17-jdk-alpine as builder
 WORKDIR /
 COPY . .
-RUN ./mvnw package
+RUN ./mvn package
 
 # Run stage
 FROM eclipse-temurin:17-jdk-alpine
