@@ -49,4 +49,4 @@ deploy-to-koyeb:
     - echo "api_token:$KOYEB_TOKEN" > ~/.koyeb/config.yaml
 
     # Deploy or update your service
-    - koyeb deploy . idea-shop/idea-shop-backend --archive-builder docker --archive-docker-dockerfile Dockerfile --env PORT=8080 --ports 8080:http --routes "/:8080" --health-checks 8080:http:/ --regions fra --min-scale 0 --max-scale 1
+    - koyeb deploy docker.io/bertaforge/ideashop-backend:latest silent-hermine/idea-shop --archive-builder docker --archive-docker-dockerfile Dockerfile --env PORT=8080 --ports 8080:http --routes "/:8080" --health-checks 8080:http:/ --regions fra --min-scale 0 --max-scale 1
