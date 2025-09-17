@@ -7,7 +7,7 @@ deploy_spring_app:
   before_script:
     - apt-get update && apt-get install -y openssh-client sshpass bash maven
   script:
-    - sshpass -p "$SSH_PRIVATE_KEY" ssh -o StrictHostKeyChecking=no andrea-bertarione@ssh-andrea-bertarione.alwaysdata.net "
+    - sshpass -u "Andrea-Bertarione" -p "$SSH_PRIVATE_KEY" ssh -o StrictHostKeyChecking=no andrea-bertarione@ssh-andrea-bertarione.alwaysdata.net "
       cd /idea-shop/idea-shop-backend &&
       git pull &&
       mvn clean spring-boot:run
