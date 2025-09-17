@@ -1,6 +1,7 @@
 stages:
   - build
   - docker
+  - deploy
 
 cache:
   paths:
@@ -23,21 +24,23 @@ docker-build-and-push:
     name: gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
   stage: docker
-  before_script:
-    # Install dependencies
-    - apk add --no-cache curl unzip
-    # Download and install Koyeb CLI
-    - curl -sSL https://cli.koyeb.com/install.sh | sh
-    # Verify installation
-    - koyeb --version
-    # Authenticate with your API token
-    - koyeb login --api-token "$KOYEB_TOKEN"
   script:
     - mkdir -p /kaniko/.docker
     - |
-      echo "{\"auths\":{\"https://index.docker.io/v1/\":{\"username\":\"$CI_REGISTRY_USER\",\"password\":\"$CI_REGISTRY_PASSWORD\"}}}" \
-      > /kaniko/.docker/config.json
-    - /kaniko/executor --context . --dockerfile Dockerfile --destination docker.io/bertaforge/ideashop-backend:latest --verbosity info
+      echo "{\"auths\":{\"https://index.docker.io/v1/\":{
+        \"username\":\"$CI_REGISTRY_USER\",
+        \"password\":\"$CI_REGISTRY_PASSWORD\"
+      }}}" > /kaniko/.docker/config.json
+    - /kaniko/executor --context . --dockerfile Dockerfile \
+        --destination docker.io/bertaforge/ideashop-backend:latest --verbosity info
+  dependencies:
+    - build-jar
+
+deploy-to-koyeb:
+  image: koyeb/cli:latest
+  stage: deploy
+  script:
+    - koyeb login --api-token "$KOYEB_TOKEN"
     - koyeb service deploy update \
         --app idea-shop \
         --service idea-shop-backend \
@@ -50,4 +53,4 @@ docker-build-and-push:
         --min-instances free \
         --autoscaling-idle-delay 300
   dependencies:
-    - build-jar
+    - docker-build-and-push
