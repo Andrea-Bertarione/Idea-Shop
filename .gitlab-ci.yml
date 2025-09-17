@@ -6,14 +6,9 @@ deploy_spring_app:
   image: ubuntu:22.04
   before_script:
     - apt-get update && apt-get install -y openssh-client sshpass bash maven
-
   script:
-    - mkdir -p ~/.ssh
-    - echo "$SSH_PRIVATE_KEY" | tr -d '\r' > ~/.ssh/id_rsa
-    - chmod 600 ~/.ssh/id_rsa
-    - ssh-keyscan ssh-andrea-bertarione.alwaysdata.net >> ~/.ssh/known_hosts
-    - sshpass -p "$SSH_PASSWORD" ssh -o StrictHostKeyChecking=no andrea-bertarione@ssh-andrea-bertarione.alwaysdata.net "
-      cd https://gitlab2.educ.di.unito.it/t-web/idea-shop-backend/ &&
+    - sshpass -p "$SSH_PRIVATE_KEY" ssh -o StrictHostKeyChecking=no andrea-bertarione@ssh-andrea-bertarione.alwaysdata.net "
+      cd /idea-shop/idea-shop-backend &&
       git pull &&
       mvn clean spring-boot:run
       "
