@@ -1,5 +1,7 @@
 package com.tweb.ideashop.controllers;
 
+import com.tweb.ideashop.enums.Status;
+import com.tweb.ideashop.modules.Response;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PutMapping;
@@ -14,6 +16,7 @@ import com.tweb.ideashop.data.User;
 @RequestMapping("/users")
 public class User_Controller {
     private final User[] userList = new User[20];
+    private int index = 0;
 
     public User_Controller() {
         for (int i = 0; i < 10; i++) {
@@ -22,7 +25,7 @@ public class User_Controller {
     }
 
     @GetMapping("/")
-    public User[] getAllUsers(@PathVariable int id) {
+    public User[] getAllUsers() {
         try {
             return this.userList;
         }
@@ -35,7 +38,7 @@ public class User_Controller {
     public User getUser(@PathVariable int id) {
         try {
             // Get data from database
-            if (id <= userList.length){
+            if (id <= userList.length && userList[id] != null) {
                 return this.userList[id];
             }
 
@@ -46,9 +49,17 @@ public class User_Controller {
     }
 
     @PutMapping("/new")
-    public void addUser(@PathVariable int id, @RequestBody String entity) {
+    public Response addUser(@RequestBody String entity) {
         try {
-            userList[userList.length] = new User("TestCreation", "TestCreation@gmail.com", "admin");
+            int id = index;
+            userList[id] = new User("TestCreation", "TestCreation@gmail.com", "admin");
+            index++;
+
+            Response ret = new Response(Status.SUCCESS);
+            ret.addData("id", id);
+            ret.addData("userInstance", userList[id]);
+
+            return ret;
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
