@@ -11,9 +11,22 @@ spring:
               - openid
               - profile
               - email
-        provider:
-          google:
-            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
-            token-uri: https://oauth2.googleapis.com/token
-            user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
-            user-name-attribute: sub
+
+# Configurazione opzionale (puoi rimuoverla se usi solo Google)
+# Spring Boot ha già la configurazione predefinita per Google
+#        provider:
+#          google:
+#            authorization-uri: https://accounts.google.com/o/oauth2/v2/auth
+#            token-uri: https://oauth2.googleapis.com/token
+#            user-info-uri: https://openidconnect.googleapis.com/v1/userinfo
+#            user-name-attribute: sub
+
+# Configurazioni aggiuntive se serve
+server:
+  port: 8080
+
+# JWT Configuration (se usi JWT personalizzato)
+security:
+  jwt:
+    secret-key: "5367566B59703373367639792F423F4528482B4D6251655468576D5A71347437"
+    expiration-time: 86400000
