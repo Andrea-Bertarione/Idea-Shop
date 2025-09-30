@@ -7,6 +7,7 @@ public class User {
     private String name;
     private String email;
     private String password;
+    private String JWToken;
 
     public User(UUID id, String newName, String newEmail, String newPassword) {
         this.id = id;
@@ -37,4 +38,6 @@ public class User {
     public void setEmail(String email) {
         this.email = email;
     }
+    public String getJWToken() { return JWToken; }
+    public void setJWToken(String JWToken) { this.JWToken = JWToken; }
 }

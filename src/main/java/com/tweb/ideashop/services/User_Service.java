@@ -1,8 +1,16 @@
 package com.tweb.ideashop.services;
 
 import com.tweb.ideashop.data.User;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.security.Keys;
 import org.springframework.stereotype.Service;
 
+import java.nio.charset.StandardCharsets;
+import java.security.Key;
+import java.time.LocalDateTime;
+import java.time.ZoneOffset;
+import java.util.Date;
 import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
@@ -11,9 +19,15 @@ import java.util.UUID;
 public class User_Service {
     private final Map<UUID, User> user_map = new HashMap<>();
     private final Map<String, UUID> email_map = new HashMap<>();
+    private final String secret = System.getenv("SECRET_KEY");
 
     private UUID get_uuid_from_email(String email){
         return email_map.get(email);
+    }
+
+    private Key getSigningKey() {
+        byte[] keyBytes = this.secret.getBytes(StandardCharsets.UTF_8);
+        return Keys.hmacShaKeyFor(keyBytes);
     }
 
     public UUID add_user(String username, String password, String email){
@@ -44,5 +58,17 @@ public class User_Service {
 
     public User[] get_users(){
         return user_map.values().toArray(new User[0]);
+    }
+
+    public String build_jwt(User user){
+        return Jwts.builder()
+                .issuer("Berta-Forge")
+                .subject(user.getName())
+                .claim("id", user.getId())
+                .claim("scope", "user")
+                .issuedAt(Date.from(LocalDateTime.now().toInstant(ZoneOffset.ofHours(0))))
+                .expiration(Date.from(LocalDateTime.now().plusDays(7).toInstant(ZoneOffset.UTC)))
+                .signWith(getSigningKey())
+                .compact();
     }
 }

@@ -5,6 +5,8 @@ import com.tweb.ideashop.modules.Response;
 import com.tweb.ideashop.services.User_Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import com.tweb.ideashop.data.User;
@@ -36,8 +38,23 @@ public class User_Controller {
     }
 
     @GetMapping("/me")
-    public ResponseEntity<Response> getUser() {
-        return ResponseEntity.ok(new Response(Status.SUCCESS));
+    public ResponseEntity<Response> getUser(@AuthenticationPrincipal OAuth2User self) {
+        try {
+            if (self.getAttribute("id") == null) {
+                throw new RuntimeException("User is not logged in");
+            }
+
+            Response ret = new Response(Status.SUCCESS);
+            ret.addData("token", userService.build_jwt(userService.get_user((UUID) self.getAttribute("id"))));
+
+            return ResponseEntity.ok(ret);
+        }
+        catch (Exception e) {
+            Response ret = new Response(Status.ERROR);
+            ret.addData("errorMessage", e.getMessage());
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ret);
+        }
     }
 
     @GetMapping("/{id}")
