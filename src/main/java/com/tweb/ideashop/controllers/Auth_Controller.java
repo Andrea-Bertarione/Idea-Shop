@@ -21,9 +21,9 @@ public class Auth_Controller {
     private final User_Service userService;
     private final JWT_Verifier jwtVerifier;
 
-    public Auth_Controller(User_Service userService) {
+    public Auth_Controller(User_Service userService,  JWT_Verifier jwtVerifier) {
         this.userService = userService;
-        this.jwtVerifier = new JWT_Verifier();
+        this.jwtVerifier = jwtVerifier;
     }
 
     @PostMapping("/register")

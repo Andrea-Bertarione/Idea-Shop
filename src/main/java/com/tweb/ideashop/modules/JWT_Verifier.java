@@ -3,17 +3,26 @@ package com.tweb.ideashop.modules;
 import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
 
 import javax.crypto.SecretKey;
 import java.security.Key;
 import java.util.function.Function;
 
+@Component
 public class JWT_Verifier {
     private final Key signingKey;
 
-    public JWT_Verifier() {
-        byte[] keyBytes = io.jsonwebtoken.io.Decoders.BASE64.decode(System.getenv("SECRET_KEY"));
-        this.signingKey = Keys.hmacShaKeyFor(keyBytes);
+    public JWT_Verifier(@Value("${security.jwt.secret-key}") String keyClean) {
+        if (keyClean != null) {
+            byte[] keyBytes = io.jsonwebtoken.io.Decoders.BASE64.decode(keyClean);
+            this.signingKey = Keys.hmacShaKeyFor(keyBytes);
+
+            return;
+        }
+
+        throw new RuntimeException("Key from .env is empty");
     }
 
     private Claims extractAllClaims(String token) {

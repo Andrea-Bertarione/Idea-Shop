@@ -1,17 +1,22 @@
 package com.tweb.ideashop.controllers;
 
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RestController;
+
+import com.tweb.ideashop.data.User;
 import com.tweb.ideashop.enums.Status;
 import com.tweb.ideashop.modules.JWT_Verifier;
 import com.tweb.ideashop.modules.Response;
 import com.tweb.ideashop.services.User_Service;
+
 import io.jsonwebtoken.Claims;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
-
-import com.tweb.ideashop.data.User;
-
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/users")
@@ -19,10 +24,11 @@ public class User_Controller {
     private final User_Service userService;
     private final JWT_Verifier jwtVerifier;
 
-    public User_Controller(User_Service userService) {
+    public User_Controller(User_Service userService,  JWT_Verifier jwtVerifier) {
         this.userService = userService;
-        this.jwtVerifier = new JWT_Verifier();
+        this.jwtVerifier = jwtVerifier;
     }
+
     @GetMapping("/")
     public ResponseEntity<Response> getAllUsers() {
         try {
@@ -43,30 +49,25 @@ public class User_Controller {
     public ResponseEntity<Response> getUser(@RequestHeader("Authorization") String authHeader) {
         Response ret = new Response(null);
         try {
-            // 1. Estrai il token JWT dall’header Authorization: "Bearer <token>"
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 throw new RuntimeException("Missing or invalid Authorization header");
             }
             String token = authHeader.substring(7);
 
-            // 2. Verifica token e ottieni subject (UUID)
             String subject = jwtVerifier.extractClaim(token, Claims::getSubject);
             if (!jwtVerifier.isTokenValid(token, subject)) {
                 throw new RuntimeException("Invalid or expired token");
             }
             UUID userId = UUID.fromString(subject);
 
-            // 3. Carica utente dal DB
             User user = userService.get_user(userId);
             if (user == null) {
                 throw new RuntimeException("User not found");
             }
 
-            // 4. Opzionale: rigenera un nuovo JWT interno
             String newJwt = userService.build_jwt(user);
             user.setJWToken(newJwt);
-
-            // 5. Risposta al client
+            
             ret.setStatus(Status.SUCCESS);
             ret.addData("userInstance", user);
             ret.addData("token", newJwt);
