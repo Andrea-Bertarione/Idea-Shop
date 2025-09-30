@@ -43,8 +43,8 @@ public class SecurityConfig {
                 .cors(cors -> cors.configurationSource(corsConfigurationSource())) // Abilita CORS
                 .csrf(AbstractHttpConfigurer::disable) // Disabilita CSRF per API REST
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/", "/auth/**", "/public/**").permitAll() // Permetti endpoint pubblici
                         .anyRequest().authenticated()
+                        .requestMatchers("/", "/auth/**", "/public/**").permitAll() // Permetti endpoint pubblici
                 )
                 .oauth2ResourceServer(oauth2 -> oauth2
                         .jwt(withDefaults()) // Per validare JWT nei tuoi endpoint API

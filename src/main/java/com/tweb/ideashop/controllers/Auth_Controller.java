@@ -72,8 +72,7 @@ public class Auth_Controller {
     ) {
         Response ret = new Response(null);
         try {
-            // 1. Verifica il token ricevuto nel request body
-            String token = req.token;  // Assicurati che Register_Request abbia un campo 'token'
+            String token = req.token;
             String subject = jwtVerifier.extractClaim(token, Claims::getSubject);
             if (!jwtVerifier.isTokenValid(token, subject)) {
                 throw new RuntimeException("Token non valido o scaduto");
