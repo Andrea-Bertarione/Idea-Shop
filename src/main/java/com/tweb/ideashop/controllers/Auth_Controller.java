@@ -1,15 +1,16 @@
 package com.tweb.ideashop.controllers;
 
 import com.tweb.ideashop.data.User;
+import com.tweb.ideashop.data.requests.JWT_Register_Request;
 import com.tweb.ideashop.data.requests.Login_Request;
 import com.tweb.ideashop.data.requests.Register_Request;
 import com.tweb.ideashop.enums.Status;
+import com.tweb.ideashop.modules.JWT_Verifier;
 import com.tweb.ideashop.modules.Response;
 import com.tweb.ideashop.services.User_Service;
+import io.jsonwebtoken.Claims;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.core.annotation.AuthenticationPrincipal;
-import org.springframework.security.oauth2.core.user.OAuth2User;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
@@ -18,9 +19,11 @@ import java.util.UUID;
 @RequestMapping("/users")
 public class Auth_Controller {
     private final User_Service userService;
+    private final JWT_Verifier jwtVerifier;
 
     public Auth_Controller(User_Service userService) {
         this.userService = userService;
+        this.jwtVerifier = new JWT_Verifier();
     }
 
     @PostMapping("/register")
@@ -62,29 +65,49 @@ public class Auth_Controller {
         }
     }
 
-    @GetMapping("/oauth2/{registrationId}")
+    @PostMapping("/oauth2/{registrationId}")
     public ResponseEntity<Response> oauth2(
             @PathVariable("registrationId") String registrationId,
-            @AuthenticationPrincipal OAuth2User self
+            @RequestBody JWT_Register_Request req
     ) {
+        Response ret = new Response(null);
         try {
-            UUID userId = userService.add_user(self.getAttribute("name"), UUID.randomUUID().toString(), self.getAttribute("email"));
+            // 1. Verifica il token ricevuto nel request body
+            String token = req.token;  // Assicurati che Register_Request abbia un campo 'token'
+            String subject = jwtVerifier.extractClaim(token, Claims::getSubject);
+            if (!jwtVerifier.isTokenValid(token, subject)) {
+                throw new RuntimeException("Token non valido o scaduto");
+            }
+
+            // 2. Controlla se esiste già un utente con questo subject (UUID)
+            UUID userId = UUID.fromString(subject);
             User user = userService.get_user(userId);
+
+            // 3. Se non esiste, registralo con i dati dal request
+            if (user == null) {
+                userId = userService.add_user(req.name, UUID.randomUUID().toString(), req.email);
+                user = userService.get_user(userId);
+            }
+
+            // 4. Collega l’account social (es. google, github)
             user.addLinkedAccount(registrationId);
 
-            user.setJWToken(userService.build_jwt(user));
+            // 5. Genera un nuovo JWT interno e impostalo sul user
+            String appJwt = userService.build_jwt(user);
+            user.setJWToken(appJwt);
 
-            Response ret = new Response(Status.SUCCESS);
+            // 6. Prepara la risposta con user e token
+            ret.setStatus(Status.SUCCESS);
             ret.addData("registrationId", registrationId);
             ret.addData("userInstance", user);
-            ret.addData("token", user.getJWToken());
-
+            ret.addData("token", appJwt);
             return ResponseEntity.ok(ret);
-        } catch (Exception e) {
-            Response ret = new Response(Status.ERROR);
-            ret.addData("errorMessage", e.getMessage());
 
+        } catch (Exception e) {
+            ret.setStatus(Status.ERROR);
+            ret.addData("errorMessage", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ret);
         }
     }
+
 }
