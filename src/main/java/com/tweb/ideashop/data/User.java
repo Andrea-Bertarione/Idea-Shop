@@ -1,19 +1,23 @@
 package com.tweb.ideashop.data;
 
+import java.util.ArrayList;
+import java.util.List;
 import java.util.UUID;
 
 public class User {
-    private UUID id;
+    private final UUID id;
     private String name;
     private String email;
     private String password;
     private String JWToken;
+    private final ArrayList<String> linkedAccounts;
 
     public User(UUID id, String newName, String newEmail, String newPassword) {
         this.id = id;
         this.name = newName;
         this.email = newEmail;
         this.password = newPassword;
+        this.linkedAccounts = new ArrayList<String>();
     }
 
     public UUID getId() { return id; }
@@ -40,4 +44,12 @@ public class User {
     }
     public String getJWToken() { return JWToken; }
     public void setJWToken(String JWToken) { this.JWToken = JWToken; }
+    public List<String> getLinkedAccounts() { return linkedAccounts; }
+    public void addLinkedAccount(String account) {
+        this.linkedAccounts.add(account);
+    }
+    public void removeLinkedAccount(String account) {
+        this.linkedAccounts.remove(account);
+    }
+
 }

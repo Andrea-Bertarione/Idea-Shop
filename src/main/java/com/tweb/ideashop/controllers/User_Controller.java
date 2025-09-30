@@ -40,12 +40,19 @@ public class User_Controller {
     @GetMapping("/me")
     public ResponseEntity<Response> getUser(@AuthenticationPrincipal OAuth2User self) {
         try {
+            if (self == null) {
+                throw new RuntimeException("User not authenticated");
+            }
             if (self.getAttribute("id") == null) {
                 throw new RuntimeException("User is not logged in");
             }
 
+            User user = userService.get_user((UUID) self.getAttribute("id"));
+            String token = userService.build_jwt(user);
+            user.setJWToken(token);
+
             Response ret = new Response(Status.SUCCESS);
-            ret.addData("token", userService.build_jwt(userService.get_user((UUID) self.getAttribute("id"))));
+            ret.addData("token", user.getJWToken());
 
             return ResponseEntity.ok(ret);
         }

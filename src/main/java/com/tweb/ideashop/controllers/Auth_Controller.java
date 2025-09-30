@@ -8,10 +8,9 @@ import com.tweb.ideashop.modules.Response;
 import com.tweb.ideashop.services.User_Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.security.core.annotation.AuthenticationPrincipal;
+import org.springframework.security.oauth2.core.user.OAuth2User;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.UUID;
 
@@ -45,16 +44,43 @@ public class Auth_Controller {
     @PostMapping("/login")
     public ResponseEntity<Response> login(@RequestBody Login_Request req){
         try {
-            User searchRes = userService.validate_user(req.email, req.password);
+            User user = userService.validate_user(req.email, req.password);
+            user.setJWToken(userService.build_jwt(user));
 
             Response ret = new Response(Status.SUCCESS);
-            ret.addData("id", searchRes.getId());
-            ret.addData("userInstance", userService.get_user(searchRes.getId()));
-            ret.addData("token", "mocktoken");
+            ret.addData("id", user.getId());
+            ret.addData("userInstance", user);
+            ret.addData("token", user.getJWToken());
 
             return ResponseEntity.ok(ret);
         }
         catch (Exception e){
+            Response ret = new Response(Status.ERROR);
+            ret.addData("errorMessage", e.getMessage());
+
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ret);
+        }
+    }
+
+    @GetMapping("/oauth2/{registrationId}")
+    public ResponseEntity<Response> oauth2(
+            @PathVariable("registrationId") String registrationId,
+            @AuthenticationPrincipal OAuth2User self
+    ) {
+        try {
+            UUID userId = userService.add_user(self.getAttribute("name"), UUID.randomUUID().toString(), self.getAttribute("email"));
+            User user = userService.get_user(userId);
+            user.addLinkedAccount(registrationId);
+
+            user.setJWToken(userService.build_jwt(user));
+
+            Response ret = new Response(Status.SUCCESS);
+            ret.addData("registrationId", registrationId);
+            ret.addData("userInstance", user);
+            ret.addData("token", user.getJWToken());
+
+            return ResponseEntity.ok(ret);
+        } catch (Exception e) {
             Response ret = new Response(Status.ERROR);
             ret.addData("errorMessage", e.getMessage());
 
