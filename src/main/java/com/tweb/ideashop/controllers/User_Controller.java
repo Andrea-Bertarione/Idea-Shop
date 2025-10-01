@@ -72,7 +72,7 @@ public class User_Controller {
             user.setJWToken(newJwt);
             
             ret.setStatus(Status.SUCCESS);
-            ret.addData("userInstance", user);
+            ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
             ret.addData("token", newJwt);
             return ResponseEntity.ok(ret);
 
@@ -92,7 +92,7 @@ public class User_Controller {
             if (searchRes != null) {
                 Response ret = new Response(Status.SUCCESS);
                 ret.addData("id", id);
-                ret.addData("userInstance", searchRes);
+                ret.addData("userInstance", new User(searchRes.getId(), searchRes.getName(), searchRes.getEmail(), ""));
 
                 return ResponseEntity.ok(ret);
             }

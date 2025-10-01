@@ -30,10 +30,11 @@ public class Auth_Controller {
     public ResponseEntity<Response> register(@RequestBody Register_Request req){
         try {
             UUID id = userService.add_user(req.name, req.password, req.email);
+            User user = userService.get_user(id);
 
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", id);
-            ret.addData("userInstance", userService.get_user(id));
+            ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
 
             return ResponseEntity.ok(ret);
         } catch (Exception e) {
@@ -53,7 +54,7 @@ public class Auth_Controller {
 
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", user.getId());
-            ret.addData("userInstance", user);
+            ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
             ret.addData("token", user.getJWToken());
 
             return ResponseEntity.ok(ret);
@@ -102,7 +103,7 @@ public class Auth_Controller {
             // 6. Prepara la risposta con user e token
             ret.setStatus(Status.SUCCESS);
             ret.addData("registrationId", registrationId);
-            ret.addData("userInstance", user);
+            ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
             ret.addData("token", appJwt);
             return ResponseEntity.ok(ret);
 
