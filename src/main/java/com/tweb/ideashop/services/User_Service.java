@@ -77,11 +77,10 @@ public class User_Service {
                 .issuer("Berta-Forge")
                 .subject(user.getName())
                 .claim("id", user.getId())
-                .claim("scope", "user")
+                .claim("scope", "ROLE_USER")
                 .issuedAt(Date.from(LocalDateTime.now().toInstant(ZoneOffset.ofHours(0))))
                 .expiration(Date.from(LocalDateTime.now().plusDays(7).toInstant(ZoneOffset.UTC)))
                 .signWith(getSigningKey())
-                .header().add("alg", "SH512").add("typ", "JWT").and()
                 .compact();
     }
 }

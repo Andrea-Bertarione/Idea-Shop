@@ -58,7 +58,10 @@ public class User_Controller {
             if (!jwtVerifier.isTokenValid(token, subject)) {
                 throw new RuntimeException("Invalid or expired token");
             }
-            UUID userId = UUID.fromString(subject);
+
+            UUID userId = UUID.fromString(jwtVerifier.extractClaim( token,
+                    claims -> claims.get("id", String.class)
+            ));
 
             User user = userService.get_user(userId);
             if (user == null) {

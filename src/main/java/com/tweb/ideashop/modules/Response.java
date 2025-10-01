@@ -27,7 +27,6 @@ public class Response {
 
     public void setStatus(Status status) {
         this.status = status;
-        this.data = null;
 
         if (status == Status.ERROR) {
             setupErrorStatus();
