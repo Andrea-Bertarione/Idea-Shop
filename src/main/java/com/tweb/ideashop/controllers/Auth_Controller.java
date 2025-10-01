@@ -74,18 +74,21 @@ public class Auth_Controller {
         try {
             Response ret = new Response(Status.SUCCESS);
             String token = req.token;
-            String subject = jwtVerifier.extractClaim(token, Claims::getSubject);
-            if (jwtVerifier.isTokenValid(token, subject)) {
+
+            String subject = jwtVerifier.extractClaimExternal(token).get("sub").asString();
+            if (jwtVerifier.isTokenValidExternal(token, subject)) {
                 throw new RuntimeException("Token non valido o scaduto");
             }
 
-            // 2. Controlla se esiste già un utente con questo subject (UUID)
-            UUID userId = UUID.fromString(subject);
-            User user = userService.get_user(userId);
+            String name = jwtVerifier.extractClaimExternal(token).get("name").asString();
+            String email = jwtVerifier.extractClaimExternal(token).get("email").asString();
+
+            // 2. Controlla se esiste già un utente con questa email
+            User user = userService.get_user(email);
 
             // 3. Se non esiste, registralo con i dati dal request
             if (user == null) {
-                userId = userService.add_user(req.name, UUID.randomUUID().toString(), req.email);
+                UUID userId = userService.add_user(name, UUID.randomUUID().toString(), email);
                 user = userService.get_user(userId);
             }
 

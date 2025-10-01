@@ -55,7 +55,7 @@ public class User_Controller {
             String token = authHeader.substring(7);
 
             String subject = jwtVerifier.extractClaim(token, Claims::getSubject);
-            if (!jwtVerifier.isTokenValid(token, subject)) {
+            if (jwtVerifier.isTokenValid(token, subject)) {
                 throw new RuntimeException("Invalid or expired token");
             }
 

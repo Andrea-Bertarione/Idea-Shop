@@ -1,6 +1,9 @@
 package com.tweb.ideashop.config;
 
+import com.tweb.ideashop.modules.DelegatingJwtDecoder;
+import com.tweb.ideashop.modules.JWT_Verifier;
 import io.jsonwebtoken.security.Keys;
+import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -21,6 +24,7 @@ import javax.crypto.SecretKey;
 import java.nio.charset.StandardCharsets;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Map;
 
 import static org.springframework.security.config.Customizer.withDefaults;
 
@@ -31,10 +35,28 @@ public class SecurityConfig {
     @Value("${spring.security.oauth2.resourceserver.jwt.secret-key}")
     private String secretKey;
 
-    @Bean
-    public JwtDecoder jwtDecoder() {
+    @Value("spring.security.oauth2.client.registration.google.secret-key")
+    private String googleSecretKey;
+
+    @Qualifier("googleJwtDecoder")
+    public JwtDecoder jwtDecoderGoogle() {
+        String googleIssuerUri = "https://accounts.google.com";
+        return NimbusJwtDecoder.withIssuerLocation(googleIssuerUri).build();
+    }
+
+    @Qualifier("customJwtDecoder")
+    public JwtDecoder jwtDecoderDefault() {
         SecretKey key = Keys.hmacShaKeyFor(secretKey.getBytes(StandardCharsets.UTF_8));
         return NimbusJwtDecoder.withSecretKey(key).macAlgorithm(MacAlgorithm.HS512).build();
+    }
+
+    @Bean
+    public JwtDecoder delegatingJwtDecoder(List<JwtDecoder> decoders) {
+        Map<String, JwtDecoder> decoderMap = Map.of(
+                "https://accounts.google.com", jwtDecoderGoogle(),
+                "Berta-Forge", jwtDecoderDefault()
+        );
+        return new DelegatingJwtDecoder(decoderMap, new JWT_Verifier(secretKey));
     }
 
     @Bean
