@@ -1,56 +1,108 @@
 package com.tweb.ideashop.controllers;
 
+import java.util.UUID;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.tweb.ideashop.data.User;
+import com.tweb.ideashop.enums.Status;
+import com.tweb.ideashop.modules.JWT_Verifier;
+import com.tweb.ideashop.modules.Response;
+import com.tweb.ideashop.services.User_Service;
 
+import io.jsonwebtoken.Claims;
 
 @RestController
 @RequestMapping("/users")
 public class User_Controller {
-    private final User[] userList = new User[20];
+    private final User_Service userService;
+    private final JWT_Verifier jwtVerifier;
 
-    public User_Controller() {
-        for (int i = 0; i < 10; i++) {
-            userList[i] = new User("test" + i, "test@gmail.com", "admin");
-        }
+    public User_Controller(User_Service userService,  JWT_Verifier jwtVerifier) {
+        this.userService = userService;
+        this.jwtVerifier = jwtVerifier;
     }
 
     @GetMapping("/")
-    public User[] getAllUsers(@PathVariable int id) {
+    public ResponseEntity<Response> getAllUsers() {
         try {
-            return this.userList;
+            Response ret = new Response(Status.SUCCESS);
+            ret.addData("userList", userService.get_users());
+
+            return ResponseEntity.ok(ret);
         }
         catch (Exception e) {
-            throw new RuntimeException(e);
+            Response ret = new Response(Status.ERROR);
+            ret.addData("errorMessage", e.getMessage());
+
+            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ret);
         }
     }
 
+    @GetMapping("/me")
+    public ResponseEntity<Response> getUser(@RequestHeader("Authorization") String authHeader) {
+        try {
+            Response ret = new Response(Status.SUCCESS);
+            if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+                throw new RuntimeException("Missing or invalid Authorization header");
+            }
+            String token = authHeader.substring(7);
+
+            String subject = jwtVerifier.extractClaim(token, Claims::getSubject);
+            if (jwtVerifier.isTokenValid(token, subject)) {
+                throw new RuntimeException("Invalid or expired token");
+            }
+
+            UUID userId = UUID.fromString(jwtVerifier.extractClaim( token,
+                    claims -> claims.get("id", String.class)
+            ));
+
+            User user = userService.get_user(userId);
+            if (user == null) {
+                throw new RuntimeException("User not found");
+            }
+
+            String newJwt = userService.build_jwt(user);
+            user.setJWToken(newJwt);
+            
+            ret.setStatus(Status.SUCCESS);
+            ret.addData("userInstance", user);
+            ret.addData("token", newJwt);
+            return ResponseEntity.ok(ret);
+
+        } catch (Exception e) {
+            Response ret = new Response(Status.ERROR);
+            ret.addData("errorMessage", e.getMessage());
+            return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ret);
+        }
+    }
+
+
     @GetMapping("/{id}")
-    public User getUser(@PathVariable int id) {
+    public ResponseEntity<Response> getUser(@PathVariable UUID id) {
         try {
             // Get data from database
-            if (id <= userList.length){
-                return this.userList[id];
+            User searchRes = userService.get_user(id);
+            if (searchRes != null) {
+                Response ret = new Response(Status.SUCCESS);
+                ret.addData("id", id);
+                ret.addData("userInstance", searchRes);
+
+                return ResponseEntity.ok(ret);
             }
 
             throw new Exception("No user found");
         } catch (Exception e) {
-            throw new RuntimeException(e);
-        }
-    }
+            Response ret = new Response(Status.ERROR);
+            ret.addData("errorMessage", e.getMessage());
 
-    @PutMapping("/new")
-    public void addUser(@PathVariable int id, @RequestBody String entity) {
-        try {
-            userList[userList.length] = new User("TestCreation", "TestCreation@gmail.com", "admin");
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+            return ResponseEntity.status(HttpStatus.NOT_FOUND).body(ret);
         }
     }
     

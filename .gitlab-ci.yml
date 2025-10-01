@@ -49,4 +49,4 @@ deploy-to-koyeb:
     - echo "api_token:$KOYEB_TOKEN" > ~/.koyeb/config.yaml
 
     # Deploy or update your service
-    - koyeb services redeploy idea-shop --app silent-hermine
+    - koyeb services redeploy ideashop-backend --app ripe-whitney
