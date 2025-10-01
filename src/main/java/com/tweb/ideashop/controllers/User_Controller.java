@@ -47,8 +47,8 @@ public class User_Controller {
 
     @GetMapping("/me")
     public ResponseEntity<Response> getUser(@RequestHeader("Authorization") String authHeader) {
-        Response ret = new Response(null);
         try {
+            Response ret = new Response(Status.SUCCESS);
             if (authHeader == null || !authHeader.startsWith("Bearer ")) {
                 throw new RuntimeException("Missing or invalid Authorization header");
             }
@@ -74,7 +74,7 @@ public class User_Controller {
             return ResponseEntity.ok(ret);
 
         } catch (Exception e) {
-            ret.setStatus(Status.ERROR);
+            Response ret = new Response(Status.ERROR);
             ret.addData("errorMessage", e.getMessage());
             return ResponseEntity.status(HttpStatus.UNAUTHORIZED).body(ret);
         }

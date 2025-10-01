@@ -9,6 +9,9 @@ import java.util.HashMap;
 import java.util.Map;
 import java.util.UUID;
 
+import io.jsonwebtoken.SignatureAlgorithm;
+import io.jsonwebtoken.io.Decoders;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import com.tweb.ideashop.data.User;
@@ -20,18 +23,24 @@ import io.jsonwebtoken.security.Keys;
 public class User_Service {
     private final Map<UUID, User> user_map = new HashMap<>();
     private final Map<String, UUID> email_map = new HashMap<>();
-    private final String secret = System.getenv("SECRET_KEY");
+    private final String secret;
+
+    public User_Service(@Value("${spring.security.oauth2.resourceserver.jwt.secret-key}") String newSecret) {
+        this.secret = newSecret;
+    }
 
     private UUID get_uuid_from_email(String email){
         return email_map.get(email);
     }
 
     private Key getSigningKey() {
-        byte[] keyBytes = this.secret.getBytes(StandardCharsets.UTF_8);
-        return Keys.hmacShaKeyFor(keyBytes);
+        return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
     public UUID add_user(String username, String password, String email){
+        if (email_map.containsKey(email)) {
+            throw new RuntimeException("Email already exists");
+        }
         UUID id = UUID.randomUUID();
 
         user_map.put(id, new User(id, username, email, password));
@@ -40,11 +49,13 @@ public class User_Service {
     }
 
     public User get_user(UUID id){
+        System.out.println("Searching for user with id: " + id);
         return user_map.get(id);
     }
 
     public User get_user(String email){
-        return user_map.get(get_uuid_from_email(email));
+        System.out.println("Searching for user with email: " + email);
+        return this.get_user(this.get_uuid_from_email(email));
     }
 
     public User validate_user(String email, String password){
@@ -70,6 +81,7 @@ public class User_Service {
                 .issuedAt(Date.from(LocalDateTime.now().toInstant(ZoneOffset.ofHours(0))))
                 .expiration(Date.from(LocalDateTime.now().plusDays(7).toInstant(ZoneOffset.UTC)))
                 .signWith(getSigningKey())
+                .header().add("alg", "SH512").add("typ", "JWT").and()
                 .compact();
     }
 }

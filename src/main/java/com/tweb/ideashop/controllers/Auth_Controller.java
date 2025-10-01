@@ -16,7 +16,7 @@ import org.springframework.web.bind.annotation.*;
 import java.util.UUID;
 
 @RestController
-@RequestMapping("/users")
+@RequestMapping("/auth")
 public class Auth_Controller {
     private final User_Service userService;
     private final JWT_Verifier jwtVerifier;
@@ -29,7 +29,7 @@ public class Auth_Controller {
     @PostMapping("/register")
     public ResponseEntity<Response> register(@RequestBody Register_Request req){
         try {
-            UUID id = userService.add_user(req.name, req.email, req.password);
+            UUID id = userService.add_user(req.name, req.password, req.email);
 
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", id);
@@ -47,6 +47,7 @@ public class Auth_Controller {
     @PostMapping("/login")
     public ResponseEntity<Response> login(@RequestBody Login_Request req){
         try {
+            System.out.println("Request email: " + req.email + " password: " + req.password);
             User user = userService.validate_user(req.email, req.password);
             user.setJWToken(userService.build_jwt(user));
 
@@ -70,8 +71,8 @@ public class Auth_Controller {
             @PathVariable("registrationId") String registrationId,
             @RequestBody JWT_Register_Request req
     ) {
-        Response ret = new Response(null);
         try {
+            Response ret = new Response(Status.SUCCESS);
             String token = req.token;
             String subject = jwtVerifier.extractClaim(token, Claims::getSubject);
             if (!jwtVerifier.isTokenValid(token, subject)) {
@@ -103,7 +104,7 @@ public class Auth_Controller {
             return ResponseEntity.ok(ret);
 
         } catch (Exception e) {
-            ret.setStatus(Status.ERROR);
+            Response ret = new Response(Status.ERROR);
             ret.addData("errorMessage", e.getMessage());
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ret);
         }
