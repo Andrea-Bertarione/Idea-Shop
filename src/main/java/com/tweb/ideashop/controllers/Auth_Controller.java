@@ -84,23 +84,18 @@ public class Auth_Controller {
             String name = jwtVerifier.extractClaimExternal(token).get("name").asString();
             String email = jwtVerifier.extractClaimExternal(token).get("email").asString();
 
-            // 2. Controlla se esiste già un utente con questa email
             User user = userService.get_user(email);
 
-            // 3. Se non esiste, registralo con i dati dal request
             if (user == null) {
                 UUID userId = userService.add_user(name, UUID.randomUUID().toString(), email);
                 user = userService.get_user(userId);
             }
 
-            // 4. Collega l’account social (es. google, github)
             user.addLinkedAccount(registrationId);
 
-            // 5. Genera un nuovo JWT interno e impostalo sul user
             String appJwt = userService.build_jwt(user);
             user.setJWToken(appJwt);
 
-            // 6. Prepara la risposta con user e token
             ret.setStatus(Status.SUCCESS);
             ret.addData("registrationId", registrationId);
             ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
