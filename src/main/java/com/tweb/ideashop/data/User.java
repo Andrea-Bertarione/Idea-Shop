@@ -1,5 +1,7 @@
 package com.tweb.ideashop.data;
 
+import com.tweb.ideashop.enums.UserSubscription;
+
 import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
@@ -10,6 +12,7 @@ public class User {
     private String email;
     private String password;
     private String JWToken;
+    private UserSubscription  subscription;
     private final ArrayList<String> linkedAccounts;
 
     public User(UUID id, String newName, String newEmail, String newPassword) {
