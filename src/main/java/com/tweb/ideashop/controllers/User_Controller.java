@@ -70,9 +70,13 @@ public class User_Controller {
 
             String newJwt = userService.build_jwt(user);
             user.setJWToken(newJwt);
+
+            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
+            userCopy.setJWToken(user.getJWToken());
+            userCopy.setSubscription(user.getSubscription());
             
             ret.setStatus(Status.SUCCESS);
-            ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
+            ret.addData("userInstance", userCopy);
             ret.addData("token", newJwt);
             return ResponseEntity.ok(ret);
 
@@ -90,9 +94,13 @@ public class User_Controller {
             // Get data from database
             User searchRes = userService.get_user(id);
             if (searchRes != null) {
+                User userCopy = new User(searchRes.getId(), searchRes.getName(), searchRes.getEmail(), "");
+                userCopy.setJWToken(searchRes.getJWToken());
+                userCopy.setSubscription(searchRes.getSubscription());
+
                 Response ret = new Response(Status.SUCCESS);
                 ret.addData("id", id);
-                ret.addData("userInstance", new User(searchRes.getId(), searchRes.getName(), searchRes.getEmail(), ""));
+                ret.addData("userInstance", userCopy);
 
                 return ResponseEntity.ok(ret);
             }

@@ -32,9 +32,13 @@ public class Auth_Controller {
             UUID id = userService.add_user(req.name, req.password, req.email);
             User user = userService.get_user(id);
 
+            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
+            userCopy.setJWToken(user.getJWToken());
+            userCopy.setSubscription(user.getSubscription());
+
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", id);
-            ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
+            ret.addData("userInstance", userCopy);
 
             return ResponseEntity.ok(ret);
         } catch (Exception e) {
@@ -52,9 +56,13 @@ public class Auth_Controller {
             User user = userService.validate_user(req.email, req.password);
             user.setJWToken(userService.build_jwt(user));
 
+            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
+            userCopy.setJWToken(user.getJWToken());
+            userCopy.setSubscription(user.getSubscription());
+
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", user.getId());
-            ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
+            ret.addData("userInstance", userCopy);
             ret.addData("token", user.getJWToken());
 
             return ResponseEntity.ok(ret);
@@ -96,9 +104,14 @@ public class Auth_Controller {
             String appJwt = userService.build_jwt(user);
             user.setJWToken(appJwt);
 
+            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
+            userCopy.setJWToken(user.getJWToken());
+            userCopy.addLinkedAccount(registrationId);
+            userCopy.setSubscription(user.getSubscription());
+
             ret.setStatus(Status.SUCCESS);
             ret.addData("registrationId", registrationId);
-            ret.addData("userInstance", new User(user.getId(), user.getName(), user.getEmail(), ""));
+            ret.addData("userInstance", userCopy);
             ret.addData("token", appJwt);
             return ResponseEntity.ok(ret);
 

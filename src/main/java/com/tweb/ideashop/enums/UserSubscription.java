@@ -1,8 +1,20 @@
 package com.tweb.ideashop.enums;
 
 public enum UserSubscription {
-    FREE,
-    PREMIUM,
-    ENTERPRISE,
-    CREATOR
+    FREE("Free"),
+    PREMIUM("Premium"),
+    ENTERPRISE("Enterprise"),
+    CREATOR("Creator");
+
+    private final String value;
+
+    // Constructor
+    UserSubscription(String value) {
+        this.value = value;
+    }
+
+    // Getter method
+    public String getValue() {
+        return value;
+    }
 }

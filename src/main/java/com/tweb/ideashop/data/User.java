@@ -12,7 +12,7 @@ public class User {
     private String email;
     private String password;
     private String JWToken;
-    private UserSubscription  subscription;
+    private UserSubscription  subscription = UserSubscription.FREE;
     private final ArrayList<String> linkedAccounts;
 
     public User(UUID id, String newName, String newEmail, String newPassword) {
@@ -54,5 +54,7 @@ public class User {
     public void removeLinkedAccount(String account) {
         this.linkedAccounts.remove(account);
     }
+    public void  setSubscription(UserSubscription subscription) { this.subscription = subscription; }
+    public UserSubscription getSubscription() { return this.subscription; }
 
 }
