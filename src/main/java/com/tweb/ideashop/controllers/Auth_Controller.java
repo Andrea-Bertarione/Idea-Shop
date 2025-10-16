@@ -30,7 +30,7 @@ public class Auth_Controller {
     public ResponseEntity<Response> register(@RequestBody Register_Request req){
         try {
             UUID id = userService.add_user(req.name, req.password, req.email);
-            User user = userService.get_user(id);
+            User user = userService.get_user(id);   
 
             User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
             userCopy.setJWToken(user.getJWToken());
