@@ -39,7 +39,7 @@ public class User_Service {
 
     public UUID add_user(String username, String password, String email){
         if (email_map.containsKey(email)) {
-            throw new RuntimeException("Email already exists");
+            throw new RuntimeException("add_user(): Email already exists");
         }
         UUID id = UUID.randomUUID();
 
@@ -50,7 +50,11 @@ public class User_Service {
 
     public User get_user(UUID id){
         System.out.println("Searching for user with id: " + id);
-        return user_map.get(id);
+        User user = user_map.get(id);
+        if (user == null) {
+            throw new RuntimeException("get_user(): User not found");
+        }
+        return user;
     }
 
     public User get_user(String email){
@@ -62,7 +66,7 @@ public class User_Service {
         User user = get_user(email);
 
         if (user == null || !user.getPassword().equals(password)) {
-            throw new RuntimeException("User or password incorrect");
+            throw new RuntimeException("validate_user(): User or password incorrect");
         }
 
         return user;

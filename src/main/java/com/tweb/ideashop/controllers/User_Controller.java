@@ -64,9 +64,6 @@ public class User_Controller {
             ));
 
             User user = userService.get_user(userId);
-            if (user == null) {
-                throw new RuntimeException("User not found");
-            }
 
             String newJwt = userService.build_jwt(user);
             user.setJWToken(newJwt);
@@ -91,21 +88,17 @@ public class User_Controller {
     @GetMapping("/{id}")
     public ResponseEntity<Response> getUser(@PathVariable UUID id) {
         try {
-            // Get data from database
-            User searchRes = userService.get_user(id);
-            if (searchRes != null) {
-                User userCopy = new User(searchRes.getId(), searchRes.getName(), searchRes.getEmail(), "");
-                userCopy.setJWToken(searchRes.getJWToken());
-                userCopy.setSubscription(searchRes.getSubscription());
+            Response ret = new Response(Status.SUCCESS);
 
-                Response ret = new Response(Status.SUCCESS);
-                ret.addData("id", id);
-                ret.addData("userInstance", userCopy);
+            User user = userService.get_user(id);
+            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
+            userCopy.setJWToken(user.getJWToken());
+            userCopy.setSubscription(user.getSubscription());
 
-                return ResponseEntity.ok(ret);
-            }
+            ret.addData("id", id);
+            ret.addData("userInstance", userCopy);
 
-            throw new Exception("No user found");
+            return ResponseEntity.ok(ret);
         } catch (Exception e) {
             Response ret = new Response(Status.ERROR);
             ret.addData("errorMessage", e.getMessage());

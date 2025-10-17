@@ -2,11 +2,13 @@ package com.tweb.ideashop.data;
 
 import java.util.Arrays;
 import java.util.UUID;
+import java.util.Vector;
 
 public class Card {
     private UUID id;
     private String name;
     private String description;
+    private Vector<Float> position;
     private Card[] nextCards;
     private Card[] exclusiveCards; //List of cards that are going to be removed from the shop when this card is bought
 
@@ -38,6 +40,14 @@ public class Card {
 
     public void setDescription(String description) {
         this.description = description;
+    }
+
+    public Vector<Float> getPosition() {
+        return position;
+    }
+
+    public void setPosition(Vector<Float> position) {
+        this.position = position;
     }
 
     public Card[] getNextCards() {

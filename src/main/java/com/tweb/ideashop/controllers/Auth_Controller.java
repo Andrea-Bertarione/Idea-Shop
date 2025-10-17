@@ -92,9 +92,12 @@ public class Auth_Controller {
             String name = jwtVerifier.extractClaimExternal(token).get("name").asString();
             String email = jwtVerifier.extractClaimExternal(token).get("email").asString();
 
-            User user = userService.get_user(email);
+            User user;
 
-            if (user == null) {
+            try {
+               user = userService.get_user(email);
+            }
+            catch (Exception e) {
                 UUID userId = userService.add_user(name, UUID.randomUUID().toString(), email);
                 user = userService.get_user(userId);
             }

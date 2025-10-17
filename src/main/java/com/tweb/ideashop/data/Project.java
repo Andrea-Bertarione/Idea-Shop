@@ -10,11 +10,13 @@ public class Project {
     private String description;
     private int money;
     private UUID ownerId;
+    private Boolean publicProject;
     private final Map<UUID, Card> completedCards;
     private final Map<UUID, Card> inProgressCards;
     private final Map<UUID, Card> inShopCards;
+    private final Map<UUID, Card> removedCardsBuffer;
 
-    public Project(UUID id, String name, String description, int money, UUID ownerId) {
+    public Project(UUID id, String name, String description, int money, UUID ownerId,  Boolean publicProject) {
         this.id = id;
         this.name = name;
         this.description = description;
@@ -23,6 +25,8 @@ public class Project {
         this.completedCards = new HashMap<UUID, Card>();
         this.inProgressCards = new HashMap<UUID, Card>();
         this.inShopCards = new HashMap<UUID, Card>();
+        this.removedCardsBuffer = new  HashMap<UUID, Card>();
+        this.publicProject = publicProject;
     }
 
     public UUID getId() {
@@ -65,6 +69,14 @@ public class Project {
         this.ownerId = ownerId;
     }
 
+    public Boolean getPublicProject() {
+        return publicProject;
+    }
+
+    public void setPublicProject(Boolean publicProject) {
+        this.publicProject = publicProject;
+    }
+
     public Card[] getCompletedCards() {
         return completedCards.values().toArray(new Card[0]);
     }
@@ -98,7 +110,10 @@ public class Project {
         this.inShopCards.remove(card.getId());
 
         for (int i = 0; i < card.getExclusiveCards().length; i++) {
+            if (this.inShopCards.get(card.getExclusiveCards()[i].getId()) == null) { continue; }
+
             this.inShopCards.remove(card.getExclusiveCards()[i].getId());
+            this.removedCardsBuffer.put(card.getExclusiveCards()[i].getId(), card.getExclusiveCards()[i]);
         }
 
         this.inProgressCards.put(card.getId(), card);

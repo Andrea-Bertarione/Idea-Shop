@@ -3,7 +3,6 @@ package com.tweb.ideashop.data;
 import com.tweb.ideashop.enums.UserSubscription;
 
 import java.util.ArrayList;
-import java.util.List;
 import java.util.UUID;
 
 public class User {
@@ -14,12 +13,14 @@ public class User {
     private String JWToken;
     private UserSubscription  subscription = UserSubscription.FREE;
     private final ArrayList<String> linkedAccounts;
+    private final ArrayList<Project> projects;
 
     public User(UUID id, String newName, String newEmail, String newPassword) {
         this.id = id;
         this.name = newName;
         this.email = newEmail;
         this.password = newPassword;
+        this.projects = new ArrayList<Project>();
         this.linkedAccounts = new ArrayList<String>();
     }
 
@@ -45,16 +46,22 @@ public class User {
     public void setEmail(String email) {
         this.email = email;
     }
+
     public String getJWToken() { return JWToken; }
     public void setJWToken(String JWToken) { this.JWToken = JWToken; }
-    public List<String> getLinkedAccounts() { return linkedAccounts; }
+
+    public ArrayList<String> getLinkedAccounts() { return linkedAccounts; }
     public void addLinkedAccount(String account) {
         this.linkedAccounts.add(account);
     }
     public void removeLinkedAccount(String account) {
         this.linkedAccounts.remove(account);
     }
+
     public void  setSubscription(UserSubscription subscription) { this.subscription = subscription; }
     public UserSubscription getSubscription() { return this.subscription; }
 
+    public ArrayList<Project> getProjects() { return projects; }
+    public void addProject(Project project) { this.projects.add(project); }
+    public void removeProject(Project project) { this.projects.remove(project); }
 }
