@@ -10,9 +10,9 @@ public class User {
     private String name;
     private String email;
     private String password;
-    private String JWToken;
+    private String jwt_token;
     private UserSubscription  subscription = UserSubscription.FREE;
-    private final ArrayList<String> linkedAccounts;
+    private final ArrayList<String> linked_accounts;
     private final ArrayList<Project> projects;
 
     public User(UUID id, String newName, String newEmail, String newPassword) {
@@ -21,7 +21,7 @@ public class User {
         this.email = newEmail;
         this.password = newPassword;
         this.projects = new ArrayList<Project>();
-        this.linkedAccounts = new ArrayList<String>();
+        this.linked_accounts = new ArrayList<String>();
     }
 
     public UUID getId() { return id; }
@@ -47,15 +47,15 @@ public class User {
         this.email = email;
     }
 
-    public String getJWToken() { return JWToken; }
-    public void setJWToken(String JWToken) { this.JWToken = JWToken; }
+    public String getJwt_token() { return jwt_token; }
+    public void setJwt_token(String jwt_token) { this.jwt_token = jwt_token; }
 
-    public ArrayList<String> getLinkedAccounts() { return linkedAccounts; }
+    public ArrayList<String> getLinked_accounts() { return linked_accounts; }
     public void addLinkedAccount(String account) {
-        this.linkedAccounts.add(account);
+        this.linked_accounts.add(account);
     }
     public void removeLinkedAccount(String account) {
-        this.linkedAccounts.remove(account);
+        this.linked_accounts.remove(account);
     }
 
     public void  setSubscription(UserSubscription subscription) { this.subscription = subscription; }

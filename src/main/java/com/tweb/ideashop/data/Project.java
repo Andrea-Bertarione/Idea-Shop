@@ -9,24 +9,24 @@ public class Project {
     private String name;
     private String description;
     private int money;
-    private UUID ownerId;
-    private Boolean publicProject;
+    private UUID owner_id;
+    private Boolean public_project;
     private final Map<UUID, Card> completedCards;
     private final Map<UUID, Card> inProgressCards;
     private final Map<UUID, Card> inShopCards;
     private final Map<UUID, Card> removedCardsBuffer;
 
-    public Project(UUID id, String name, String description, int money, UUID ownerId,  Boolean publicProject) {
+    public Project(UUID id, String name, String description, int money, UUID owner_id, Boolean public_project) {
         this.id = id;
         this.name = name;
         this.description = description;
         this.money = money;
-        this.ownerId = ownerId;
+        this.owner_id = owner_id;
         this.completedCards = new HashMap<UUID, Card>();
         this.inProgressCards = new HashMap<UUID, Card>();
         this.inShopCards = new HashMap<UUID, Card>();
         this.removedCardsBuffer = new  HashMap<UUID, Card>();
-        this.publicProject = publicProject;
+        this.public_project = public_project;
     }
 
     public UUID getId() {
@@ -61,20 +61,20 @@ public class Project {
         this.money = money;
     }
 
-    public UUID getOwnerId() {
-        return ownerId;
+    public UUID getOwner_id() {
+        return owner_id;
     }
 
-    public void setOwnerId(UUID ownerId) {
-        this.ownerId = ownerId;
+    public void setOwner_id(UUID owner_id) {
+        this.owner_id = owner_id;
     }
 
-    public Boolean getPublicProject() {
-        return publicProject;
+    public Boolean getPublic_project() {
+        return public_project;
     }
 
-    public void setPublicProject(Boolean publicProject) {
-        this.publicProject = publicProject;
+    public void setPublic_project(Boolean public_project) {
+        this.public_project = public_project;
     }
 
     public Card[] getCompletedCards() {

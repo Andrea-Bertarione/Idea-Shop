@@ -9,13 +9,15 @@ public class Card {
     private String name;
     private String description;
     private Vector<Float> position;
+    private UUID creator_id;
     private Card[] nextCards;
     private Card[] exclusiveCards; //List of cards that are going to be removed from the shop when this card is bought
 
-    public Card(UUID id, String name, String description) {
+    public Card(UUID id, String name, String description, UUID creatorId) {
         this.id = id;
         this.name = name;
         this.description = description;
+        creator_id = creatorId;
     }
 
     public UUID getId() {
@@ -75,5 +77,13 @@ public class Card {
                 ", nextCards=" + Arrays.toString(nextCards) +
                 ", exclusiveCards=" + Arrays.toString(exclusiveCards) +
                 '}';
+    }
+
+    public UUID getCreator_id() {
+        return creator_id;
+    }
+
+    public void setCreator_id(UUID creator_id) {
+        this.creator_id = creator_id;
     }
 }

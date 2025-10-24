@@ -8,7 +8,6 @@ import com.tweb.ideashop.enums.Status;
 import com.tweb.ideashop.modules.JWT_Verifier;
 import com.tweb.ideashop.modules.Response;
 import com.tweb.ideashop.services.User_Service;
-import io.jsonwebtoken.Claims;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -33,7 +32,7 @@ public class Auth_Controller {
             User user = userService.get_user(id);   
 
             User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJWToken(user.getJWToken());
+            userCopy.setJwt_token(user.getJwt_token());
             userCopy.setSubscription(user.getSubscription());
 
             Response ret = new Response(Status.SUCCESS);
@@ -54,16 +53,16 @@ public class Auth_Controller {
         try {
             System.out.println("Request email: " + req.email + " password: " + req.password);
             User user = userService.validate_user(req.email, req.password);
-            user.setJWToken(userService.build_jwt(user));
+            user.setJwt_token(userService.build_jwt(user));
 
             User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJWToken(user.getJWToken());
+            userCopy.setJwt_token(user.getJwt_token());
             userCopy.setSubscription(user.getSubscription());
 
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", user.getId());
             ret.addData("userInstance", userCopy);
-            ret.addData("token", user.getJWToken());
+            ret.addData("token", user.getJwt_token());
 
             return ResponseEntity.ok(ret);
         }
@@ -105,10 +104,10 @@ public class Auth_Controller {
             user.addLinkedAccount(registrationId);
 
             String appJwt = userService.build_jwt(user);
-            user.setJWToken(appJwt);
+            user.setJwt_token(appJwt);
 
             User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJWToken(user.getJWToken());
+            userCopy.setJwt_token(user.getJwt_token());
             userCopy.addLinkedAccount(registrationId);
             userCopy.setSubscription(user.getSubscription());
 

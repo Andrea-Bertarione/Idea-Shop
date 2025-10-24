@@ -66,10 +66,10 @@ public class User_Controller {
             User user = userService.get_user(userId);
 
             String newJwt = userService.build_jwt(user);
-            user.setJWToken(newJwt);
+            user.setJwt_token(newJwt);
 
             User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJWToken(user.getJWToken());
+            userCopy.setJwt_token(user.getJwt_token());
             userCopy.setSubscription(user.getSubscription());
             
             ret.setStatus(Status.SUCCESS);
@@ -92,7 +92,7 @@ public class User_Controller {
 
             User user = userService.get_user(id);
             User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJWToken(user.getJWToken());
+            userCopy.setJwt_token(user.getJwt_token());
             userCopy.setSubscription(user.getSubscription());
 
             ret.addData("id", id);
