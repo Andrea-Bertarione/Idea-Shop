@@ -11,10 +11,7 @@ public class Project {
     private int money;
     private UUID owner_id;
     private Boolean public_project;
-    private final Map<UUID, Card> completedCards;
-    private final Map<UUID, Card> inProgressCards;
-    private final Map<UUID, Card> inShopCards;
-    private final Map<UUID, Card> removedCardsBuffer;
+    private final Map<UUID, Card> project_cards;
 
     public Project(UUID id, String name, String description, int money, UUID owner_id, Boolean public_project) {
         this.id = id;
@@ -22,10 +19,7 @@ public class Project {
         this.description = description;
         this.money = money;
         this.owner_id = owner_id;
-        this.completedCards = new HashMap<UUID, Card>();
-        this.inProgressCards = new HashMap<UUID, Card>();
-        this.inShopCards = new HashMap<UUID, Card>();
-        this.removedCardsBuffer = new  HashMap<UUID, Card>();
+        this.project_cards = new HashMap<UUID, Card>();
         this.public_project = public_project;
     }
 
@@ -77,45 +71,27 @@ public class Project {
         this.public_project = public_project;
     }
 
-    public Card[] getCompletedCards() {
-        return completedCards.values().toArray(new Card[0]);
-    }
-
-    public Card[] getInProgressCards() {
-        return inProgressCards.values().toArray(new Card[0]);
-    }
-
-    public Card[] getInShopCards() {
-        return inShopCards.values().toArray(new Card[0]);
-    }
-
     public void completeCard(Card card) {
-        if (this.inProgressCards.get(card.getId()) == null) {
-            throw new RuntimeException("completeCard(" + card.toString() + "): Card not found");
-        }
 
-        this.inProgressCards.remove(card.getId());
-        this.completedCards.put(card.getId(), card);
-
-        for (int i = 0; i < card.getNextCards().length; i++) {
-            this.inShopCards.put(card.getNextCards()[i].getId(), card.getNextCards()[i]);
-        }
     }
 
     public void buyCard(Card card) {
-        if (this.completedCards.get(card.getId()) == null) {
-            throw new RuntimeException("buyCard(" + card.toString() + "): Card not found");
-        }
 
-        this.inShopCards.remove(card.getId());
+    }
 
-        for (int i = 0; i < card.getExclusiveCards().length; i++) {
-            if (this.inShopCards.get(card.getExclusiveCards()[i].getId()) == null) { continue; }
+    public void sellCard(Card card) {
 
-            this.inShopCards.remove(card.getExclusiveCards()[i].getId());
-            this.removedCardsBuffer.put(card.getExclusiveCards()[i].getId(), card.getExclusiveCards()[i]);
-        }
+    }
 
-        this.inProgressCards.put(card.getId(), card);
+    public void addCard(Card card) {
+        this.project_cards.put(card.getId(), card);
+    }
+
+    public Map<UUID, Card> getProject_cards() {
+        return project_cards;
+    }
+
+    public Card getCard(UUID id) {
+        return project_cards.get(id);
     }
 }

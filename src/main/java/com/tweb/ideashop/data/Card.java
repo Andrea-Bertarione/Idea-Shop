@@ -1,22 +1,31 @@
 package com.tweb.ideashop.data;
 
+import jakarta.persistence.Entity;
+import jakarta.persistence.Id;
+
 import java.util.Arrays;
 import java.util.UUID;
 import java.util.Vector;
 
+@Entity
 public class Card {
+    @Id
     private UUID id;
     private String name;
     private String description;
     private Vector<Float> position;
+    private int price;
     private UUID creator_id;
+
+
     private Card[] nextCards;
     private Card[] exclusiveCards; //List of cards that are going to be removed from the shop when this card is bought
 
-    public Card(UUID id, String name, String description, UUID creatorId) {
+    public Card(UUID id, String name, String description, int price, UUID creatorId) {
         this.id = id;
         this.name = name;
         this.description = description;
+        this.price = price;
         creator_id = creatorId;
     }
 
@@ -85,5 +94,13 @@ public class Card {
 
     public void setCreator_id(UUID creator_id) {
         this.creator_id = creator_id;
+    }
+
+    public int getPrice() {
+        return price;
+    }
+
+    public void setPrice(int price) {
+        this.price = price;
     }
 }
