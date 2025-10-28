@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
+@Table(name = "\"Project\"")
 public class Project {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)
@@ -59,11 +60,11 @@ public class Project {
         this.money = money;
     }
 
-    public User getOwnerId() {
+    public User getOwner() {
         return owner;
     }
 
-    public void setOwnerId(User owner) {
+    public void setOwner(User owner) {
         this.owner = owner;
     }
 

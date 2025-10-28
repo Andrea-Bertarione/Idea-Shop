@@ -13,6 +13,10 @@ public class PasswordConverter implements AttributeConverter<String, String> {
         if (attribute == null) {
             return null;
         }
+
+        if (attribute.startsWith("$2a$") || attribute.startsWith("$2b$")) {
+            return attribute;
+        }
         return PasswordEncoderUtil.ENCODER.encode(attribute);
     }
 

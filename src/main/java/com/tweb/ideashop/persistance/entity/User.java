@@ -2,12 +2,12 @@ package com.tweb.ideashop.persistance.entity;
 
 import com.tweb.ideashop.enums.UserSubscription;
 import com.tweb.ideashop.persistance.PasswordConverter;
-import io.hypersistence.utils.hibernate.type.array.StringArrayType;
+import io.hypersistence.utils.hibernate.type.array.ListArrayType;
 import jakarta.persistence.*;
 import org.hibernate.annotations.Type;
 
 import java.util.ArrayList;
-import java.util.HashMap;
+import java.util.List;
 import java.util.UUID;
 
 @Entity
@@ -34,9 +34,9 @@ public class User {
     @Column(name = "subscription", columnDefinition = "\"UserSubscription\"")
     private UserSubscription subscription = UserSubscription.FREE;
 
+    @Type(ListArrayType.class)
     @Column(name = "linked_accounts", columnDefinition = "text[]")
-    @Type(StringArrayType.class)
-    private String[] linkedAccounts = new String[]{};
+    private List<String> linkedAccounts = new ArrayList<>();
 
     public User() {}
 
@@ -70,22 +70,18 @@ public class User {
     public String getJwtToken() { return jwtToken; }
     public void setJwtToken(String jwt_token) { this.jwtToken = jwt_token; }
 
-    public String[] getLinkedAccounts() { return linkedAccounts; }
+    public List<String> getLinkedAccounts() { return linkedAccounts; }
     public void addLinkedAccount(String account) {
-        this.linkedAccounts[this.linkedAccounts.length-1] = account;
+        this.linkedAccounts.add(account);
     }
     public void removeLinkedAccount(String account) {
-        for (int i = this.linkedAccounts.length-1; i >= 0; i--) {
-            if (this.linkedAccounts[i].equals(account)) {
-                this.linkedAccounts[i] = null;
-            }
-        }
+        this.linkedAccounts.remove(account);
     }
 
     public void  setSubscription(UserSubscription subscription) { this.subscription = subscription; }
     public UserSubscription getSubscription() { return this.subscription; }
 
-    public void setLinkedAccounts(String[] linked_accounts) {
+    public void setLinkedAccounts(List<String> linked_accounts) {
         this.linkedAccounts = linked_accounts;
     }
 }

@@ -25,17 +25,6 @@ public class Auth_Controller {
         this.jwtVerifier = jwtVerifier;
     }
 
-    private User userODT(User user) {
-        User userCopy = new User();
-        userCopy.setId(user.getId());
-        userCopy.setName(user.getName());
-        userCopy.setEmail(user.getEmail());
-        userCopy.setJwtToken(user.getJwtToken());
-        userCopy.setSubscription(user.getSubscription());
-
-        return userCopy;
-    }
-
     @PostMapping("/register")
     public ResponseEntity<Response> register(@RequestBody Register_Request req){
         try {
@@ -48,7 +37,7 @@ public class Auth_Controller {
 
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", user.getId());
-            ret.addData("userInstance", userODT(user));
+            ret.addData("userInstance", userService.userODT(user));
 
             return ResponseEntity.ok(ret);
         } catch (Exception e) {
@@ -69,7 +58,7 @@ public class Auth_Controller {
 
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", user.getId());
-            ret.addData("userInstance", userODT(user));
+            ret.addData("userInstance", userService.userODT(user));
             ret.addData("token", user.getJwtToken());
 
             return ResponseEntity.ok(ret);
@@ -120,7 +109,7 @@ public class Auth_Controller {
 
             ret.setStatus(Status.SUCCESS);
             ret.addData("registrationId", registrationId);
-            ret.addData("userInstance", userODT(user));
+            ret.addData("userInstance", userService.userODT(user));
             ret.addData("token", appJwt);
             return ResponseEntity.ok(ret);
 

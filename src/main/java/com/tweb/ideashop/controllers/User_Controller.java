@@ -29,17 +29,6 @@ public class User_Controller {
         this.jwtVerifier = jwtVerifier;
     }
 
-    private User userODT(User user) {
-        User userCopy = new User();
-        userCopy.setId(user.getId());
-        userCopy.setName(user.getName());
-        userCopy.setEmail(user.getEmail());
-        userCopy.setJwtToken(user.getJwtToken());
-        userCopy.setSubscription(user.getSubscription());
-
-        return userCopy;
-    }
-
     @GetMapping("/")
     public ResponseEntity<Response> getAllUsers() {
         try {
@@ -80,7 +69,7 @@ public class User_Controller {
             user.setJwtToken(newJwt);
             
             ret.setStatus(Status.SUCCESS);
-            ret.addData("userInstance", userODT(user));
+            ret.addData("userInstance", userService.userODT(user));
             ret.addData("token", newJwt);
             return ResponseEntity.ok(ret);
 
@@ -100,7 +89,7 @@ public class User_Controller {
             User user = userService.get_user(id);
 
             ret.addData("id", id);
-            ret.addData("userInstance", userODT(user));
+            ret.addData("userInstance", userService.userODT(user));
 
             return ResponseEntity.ok(ret);
         } catch (Exception e) {

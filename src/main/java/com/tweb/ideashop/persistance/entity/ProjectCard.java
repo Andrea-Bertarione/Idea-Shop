@@ -4,6 +4,7 @@ import com.tweb.ideashop.data.ProjectCardId;
 import jakarta.persistence.*;
 
 @Entity
+@Table(name = "\"ProjectCard\"")
 public class ProjectCard {
     @EmbeddedId
     private ProjectCardId id;

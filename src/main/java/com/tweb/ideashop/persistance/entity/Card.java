@@ -6,6 +6,7 @@ import java.util.List;
 import java.util.UUID;
 
 @Entity
+@Table(name = "\"Card\"")
 public class Card {
     @Id
     @GeneratedValue(strategy = GenerationType.UUID)

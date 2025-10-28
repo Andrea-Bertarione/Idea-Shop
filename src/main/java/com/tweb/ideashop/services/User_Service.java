@@ -29,6 +29,17 @@ public class User_Service {
         this.userRepository = userRepository;
     }
 
+    public User userODT(User user) {
+        User userCopy = new User();
+        userCopy.setId(user.getId());
+        userCopy.setName(user.getName());
+        userCopy.setEmail(user.getEmail());
+        userCopy.setJwtToken(user.getJwtToken());
+        userCopy.setSubscription(user.getSubscription());
+
+        return userCopy;
+    }
+
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
@@ -79,6 +90,7 @@ public class User_Service {
             userRepository.save(user);
         }
         catch (Exception e) {
+            System.out.println(e.getMessage());
             throw new RuntimeException("save_user(): User already exists");
         }
     }
