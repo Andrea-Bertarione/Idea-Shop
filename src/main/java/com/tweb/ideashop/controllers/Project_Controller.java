@@ -1,7 +1,7 @@
 package com.tweb.ideashop.controllers;
 
-import com.tweb.ideashop.data.Project;
-import com.tweb.ideashop.data.User;
+import com.tweb.ideashop.persistance.entity.Project;
+import com.tweb.ideashop.persistance.entity.User;
 import com.tweb.ideashop.enums.Status;
 import com.tweb.ideashop.modules.JWT_Verifier;
 import com.tweb.ideashop.modules.Response;
@@ -20,7 +20,7 @@ public class Project_Controller {
     private final User_Service user_Service;
     private final JWT_Verifier jwtVerifier;
 
-    public Project_Controller(Project_Service project_service, User_Service user_service,  JWT_Verifier jwtVerifier) {
+    public Project_Controller(Project_Service project_service, User_Service user_service, JWT_Verifier jwtVerifier) {
         this.project_Service = project_service;
         this.user_Service = user_service;
         this.jwtVerifier = jwtVerifier;
@@ -47,9 +47,8 @@ public class Project_Controller {
             Response ret = new Response(Status.SUCCESS);
             String Token = getTokenFromHeader(authHeader);
             UUID id = getUserIDFromToken(Token);
-            User user = this.user_Service.get_user(id);
 
-            ret.addData("projects", this.project_Service.getUserProjectsShallow(user));
+            ret.addData("projects", this.project_Service.getUserProjects(id));
 
             return ResponseEntity.ok(ret);
         }
@@ -66,7 +65,7 @@ public class Project_Controller {
     public ResponseEntity<Response> getProject(@RequestHeader("Authorization") String authHeader, @PathVariable("ownerId") String ownerId, @PathVariable("projectId") String projectId){
         try {
             Response ret = new Response(Status.SUCCESS);
-            /*User owner = this.user_Service.get_user(UUID.fromString(ownerId));
+            User owner = this.user_Service.get_user(UUID.fromString(ownerId));
             UUID userId;
 
             try {
@@ -76,11 +75,14 @@ public class Project_Controller {
             catch (Exception e){
                 userId = null;
             }
-            ret.addData("project", this.project_Service.getUserProject(owner, UUID.fromString(projectId), userId));
-            */
-            ret.addData("ownerName", "Andrea bertarione");
-            ret.addData("project", new Project(UUID.randomUUID(), "Example 1", "A project to showcase some of the website's functionalities", 200, UUID.randomUUID(), true));
 
+            Project project = this.project_Service.getUserProject(UUID.fromString(projectId));
+            if (userId != project.getOwner().getId() && !project.getPublicProject()) {
+                throw new RuntimeException("Project is private, missing permissions");
+            }
+
+            ret.addData("project", project);
+            ret.addData("ownerName", owner.getName());
             return ResponseEntity.ok(ret);
         }
         catch (Exception e){

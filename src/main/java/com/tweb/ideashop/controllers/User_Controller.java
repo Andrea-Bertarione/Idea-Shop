@@ -10,7 +10,7 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.tweb.ideashop.data.User;
+import com.tweb.ideashop.persistance.entity.User;
 import com.tweb.ideashop.enums.Status;
 import com.tweb.ideashop.modules.JWT_Verifier;
 import com.tweb.ideashop.modules.Response;
@@ -66,14 +66,10 @@ public class User_Controller {
             User user = userService.get_user(userId);
 
             String newJwt = userService.build_jwt(user);
-            user.setJwt_token(newJwt);
-
-            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJwt_token(user.getJwt_token());
-            userCopy.setSubscription(user.getSubscription());
+            user.setJwtToken(newJwt);
             
             ret.setStatus(Status.SUCCESS);
-            ret.addData("userInstance", userCopy);
+            ret.addData("userInstance", userService.userODT(user));
             ret.addData("token", newJwt);
             return ResponseEntity.ok(ret);
 
@@ -91,12 +87,9 @@ public class User_Controller {
             Response ret = new Response(Status.SUCCESS);
 
             User user = userService.get_user(id);
-            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJwt_token(user.getJwt_token());
-            userCopy.setSubscription(user.getSubscription());
 
             ret.addData("id", id);
-            ret.addData("userInstance", userCopy);
+            ret.addData("userInstance", userService.userODT(user));
 
             return ResponseEntity.ok(ret);
         } catch (Exception e) {

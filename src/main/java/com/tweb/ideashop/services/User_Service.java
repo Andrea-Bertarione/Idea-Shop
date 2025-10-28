@@ -4,76 +4,95 @@ import java.nio.charset.StandardCharsets;
 import java.security.Key;
 import java.time.LocalDateTime;
 import java.time.ZoneOffset;
-import java.util.Date;
-import java.util.HashMap;
-import java.util.Map;
-import java.util.UUID;
+import java.util.*;
 
-import io.jsonwebtoken.SignatureAlgorithm;
-import io.jsonwebtoken.io.Decoders;
+import com.tweb.ideashop.modules.PasswordEncoderUtil;
+import com.tweb.ideashop.persistance.PasswordConverter;
+import com.tweb.ideashop.persistance.repository.UserRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
-import com.tweb.ideashop.data.User;
+import com.tweb.ideashop.persistance.entity.User;
 
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 
 @Service
 public class User_Service {
-    private final Map<UUID, User> user_map = new HashMap<>();
-    private final Map<String, UUID> email_map = new HashMap<>();
+    private final UserRepository userRepository;
     private final String secret;
 
-    public User_Service(@Value("${spring.security.oauth2.resourceserver.jwt.secret-key}") String newSecret) {
+    @Autowired
+    public User_Service(@Value("${spring.security.oauth2.resourceserver.jwt.secret-key}") String newSecret,  UserRepository userRepository) {
         this.secret = newSecret;
+        this.userRepository = userRepository;
     }
 
-    private UUID get_uuid_from_email(String email){
-        return email_map.get(email);
+    public User userODT(User user) {
+        User userCopy = new User();
+        userCopy.setId(user.getId());
+        userCopy.setName(user.getName());
+        userCopy.setEmail(user.getEmail());
+        userCopy.setJwtToken(user.getJwtToken());
+        userCopy.setSubscription(user.getSubscription());
+
+        return userCopy;
     }
 
     private Key getSigningKey() {
         return Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
     }
 
-    public UUID add_user(String username, String password, String email){
-        if (email_map.containsKey(email)) {
-            throw new RuntimeException("add_user(): Email already exists");
-        }
-        UUID id = UUID.randomUUID();
+    public User validate_user(String email, String password){
+        Optional<User> queryResult = userRepository.findByEmail(email);
 
-        user_map.put(id, new User(id, username, email, password));
-        email_map.put(email, id);
-        return id;
-    }
+        if (queryResult.isEmpty()) { throw new RuntimeException("validate_user(): User or password incorrect"); }
 
-    public User get_user(UUID id){
-        System.out.println("Searching for user with id: " + id);
-        User user = user_map.get(id);
-        if (user == null) {
-            throw new RuntimeException("get_user(): User not found");
-        }
+        User user = queryResult.get();
+        if (!PasswordEncoderUtil.checkPassword(password, user.getPassword())) { throw new RuntimeException("validate_user(): User or password incorrect"); }
+
         return user;
     }
 
     public User get_user(String email){
-        System.out.println("Searching for user with email: " + email);
-        return this.get_user(this.get_uuid_from_email(email));
+        Optional<User> queryResult = userRepository.findByEmail(email);
+        if (queryResult.isEmpty()) { throw new RuntimeException("get_user(email): User not found"); }
+
+        return queryResult.get();
     }
 
-    public User validate_user(String email, String password){
-        User user = get_user(email);
+    public User get_user(UUID id){
+        Optional<User> queryResult = userRepository.findById(id);
+        if (queryResult.isEmpty()) { throw new RuntimeException("get_user(id): User not found"); }
 
-        if (user == null || !user.getPassword().equals(password)) {
-            throw new RuntimeException("validate_user(): User or password incorrect");
-        }
-
-        return user;
+        return queryResult.get();
     }
 
     public User[] get_users(){
-        return user_map.values().toArray(new User[0]);
+        List<User> queryResult = userRepository.findAll();
+        List<User> users = new ArrayList<>();
+
+        for (User user : queryResult) {
+            User userCopy = new User();
+            userCopy.setId(user.getId());
+            userCopy.setName(user.getName());
+            userCopy.setEmail(user.getEmail());
+            userCopy.setJwtToken(user.getJwtToken());
+            users.add(userCopy);
+        }
+
+        return users.toArray(new User[0]);
+    }
+
+    public void save_user(User user){
+        try {
+            userRepository.save(user);
+        }
+        catch (Exception e) {
+            System.out.println(e.getMessage());
+            throw new RuntimeException("save_user(): User already exists");
+        }
     }
 
     public String build_jwt(User user){

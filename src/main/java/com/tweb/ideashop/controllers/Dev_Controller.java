@@ -1,8 +1,7 @@
 package com.tweb.ideashop.controllers;
 
-import com.tweb.ideashop.data.User;
+import com.tweb.ideashop.persistance.entity.User;
 import com.tweb.ideashop.enums.UserSubscription;
-import com.tweb.ideashop.modules.JWT_Verifier;
 import com.tweb.ideashop.services.User_Service;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
