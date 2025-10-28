@@ -100,7 +100,9 @@ public class Auth_Controller {
                 user.setEmail(email);
             }
 
-            user.addLinkedAccount(registrationId);
+            if (!user.getLinkedAccounts().contains(registrationId)) {
+                user.addLinkedAccount(registrationId);
+            }
 
             String appJwt = userService.build_jwt(user);
             user.setJwtToken(appJwt);
