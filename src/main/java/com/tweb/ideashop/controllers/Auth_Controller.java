@@ -1,6 +1,6 @@
 package com.tweb.ideashop.controllers;
 
-import com.tweb.ideashop.data.User;
+import com.tweb.ideashop.persistance.entity.User;
 import com.tweb.ideashop.data.requests.JWT_Register_Request;
 import com.tweb.ideashop.data.requests.Login_Request;
 import com.tweb.ideashop.data.requests.Register_Request;
@@ -25,19 +25,30 @@ public class Auth_Controller {
         this.jwtVerifier = jwtVerifier;
     }
 
+    private User userODT(User user) {
+        User userCopy = new User();
+        userCopy.setId(user.getId());
+        userCopy.setName(user.getName());
+        userCopy.setEmail(user.getEmail());
+        userCopy.setJwtToken(user.getJwtToken());
+        userCopy.setSubscription(user.getSubscription());
+
+        return userCopy;
+    }
+
     @PostMapping("/register")
     public ResponseEntity<Response> register(@RequestBody Register_Request req){
         try {
-            UUID id = userService.add_user(req.name, req.password, req.email);
-            User user = userService.get_user(id);   
+            User user = new User();
+            user.setName(req.name);
+            user.setEmail(req.email);
+            user.setPassword(req.password);
 
-            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJwt_token(user.getJwt_token());
-            userCopy.setSubscription(user.getSubscription());
+            userService.save_user(user);
 
             Response ret = new Response(Status.SUCCESS);
-            ret.addData("id", id);
-            ret.addData("userInstance", userCopy);
+            ret.addData("id", user.getId());
+            ret.addData("userInstance", userODT(user));
 
             return ResponseEntity.ok(ret);
         } catch (Exception e) {
@@ -51,18 +62,15 @@ public class Auth_Controller {
     @PostMapping("/login")
     public ResponseEntity<Response> login(@RequestBody Login_Request req){
         try {
-            System.out.println("Request email: " + req.email + " password: " + req.password);
             User user = userService.validate_user(req.email, req.password);
-            user.setJwt_token(userService.build_jwt(user));
+            user.setJwtToken(userService.build_jwt(user));
 
-            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJwt_token(user.getJwt_token());
-            userCopy.setSubscription(user.getSubscription());
+            userService.save_user(user);
 
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", user.getId());
-            ret.addData("userInstance", userCopy);
-            ret.addData("token", user.getJwt_token());
+            ret.addData("userInstance", userODT(user));
+            ret.addData("token", user.getJwtToken());
 
             return ResponseEntity.ok(ret);
         }
@@ -97,23 +105,22 @@ public class Auth_Controller {
                user = userService.get_user(email);
             }
             catch (Exception e) {
-                UUID userId = userService.add_user(name, UUID.randomUUID().toString(), email);
-                user = userService.get_user(userId);
+                user = new User();
+                user.setName(name);
+                user.setPassword(UUID.randomUUID().toString());
+                user.setEmail(email);
             }
 
             user.addLinkedAccount(registrationId);
 
             String appJwt = userService.build_jwt(user);
-            user.setJwt_token(appJwt);
+            user.setJwtToken(appJwt);
 
-            User userCopy = new User(user.getId(), user.getName(), user.getEmail(), "");
-            userCopy.setJwt_token(user.getJwt_token());
-            userCopy.addLinkedAccount(registrationId);
-            userCopy.setSubscription(user.getSubscription());
+            userService.save_user(user);
 
             ret.setStatus(Status.SUCCESS);
             ret.addData("registrationId", registrationId);
-            ret.addData("userInstance", userCopy);
+            ret.addData("userInstance", userODT(user));
             ret.addData("token", appJwt);
             return ResponseEntity.ok(ret);
 

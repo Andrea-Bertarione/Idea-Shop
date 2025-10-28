@@ -4,7 +4,8 @@ public enum UserSubscription {
     FREE("Free"),
     PREMIUM("Premium"),
     ENTERPRISE("Enterprise"),
-    CREATOR("Creator");
+    CREATOR("Creator"),
+    ADMIN("ADMIN");
 
     private final String value;
 

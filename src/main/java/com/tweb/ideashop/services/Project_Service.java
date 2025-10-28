@@ -1,42 +1,36 @@
 package com.tweb.ideashop.services;
 
-import com.tweb.ideashop.data.Project;
-import com.tweb.ideashop.data.User;
+import com.tweb.ideashop.persistance.entity.Project;
+import com.tweb.ideashop.persistance.entity.User;
+import com.tweb.ideashop.persistance.repository.ProjectRepository;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
 import java.util.UUID;
 
 @Service
 public class Project_Service {
-    public ArrayList<Project> getUserProjectsShallow(User user){
-        ArrayList<Project> projects = user.getProjects();
-        ArrayList<Project> projectsShallow = new ArrayList<Project>();
+    private ProjectRepository projectRepository;
 
-        for (Project project : projects){
-            Project copy = new Project(project.getId(), project.getName(), project.getDescription(), project.getMoney(), user.getId(), project.getPublic_project());
-            projectsShallow.add(copy);
-        }
-
-        return projectsShallow;
+    @Autowired
+    public void setProjectRepository(ProjectRepository projectRepository) {
+        this.projectRepository = projectRepository;
     }
 
-    public ArrayList<Project> getUserProjectsDeep(User user){
-        return user.getProjects();
+    public ArrayList<Project> getUserProjects(UUID userId) {
+        List<Project> projects = projectRepository.findByOwnerId(userId);
+
+        return new ArrayList<>(projects);
     }
 
-    public Project getUserProject(User owner, UUID projectId, UUID userId){
-        ArrayList<Project> projects = getUserProjectsDeep(owner);
+    public Project getUserProject(UUID projectId){
+        Optional<Project> queryResult = projectRepository.findById(projectId);
 
-        for (Project project : projects){
-            if (project.getId().equals(projectId)){
-                if (!project.getPublic_project() && !project.getOwner_id().equals(userId)){
-                        throw new RuntimeException("getUserProject(): Project is private");
-                }
-                return project;
-            }
-        }
+        if (queryResult.isEmpty()){ throw new RuntimeException("getUserProject(): Project not found"); }
 
-        throw new RuntimeException("getUserProject(): Project not found");
+        return queryResult.get();
     }
 }
