@@ -30,6 +30,9 @@ public class User {
     @Column(name = "jwt_token")
     private String jwtToken;
 
+    @Column(name = "account_active")
+    private boolean accountActive;
+
     @Enumerated(EnumType.STRING)
     @Column(name = "subscription", columnDefinition = "\"UserSubscription\"")
     private UserSubscription subscription = UserSubscription.FREE;
@@ -69,6 +72,14 @@ public class User {
 
     public String getJwtToken() { return jwtToken; }
     public void setJwtToken(String jwt_token) { this.jwtToken = jwt_token; }
+
+    public boolean isAccountActive() {
+        return accountActive;
+    }
+
+    public void setAccountActive(boolean accountActive) {
+        this.accountActive = accountActive;
+    }
 
     public List<String> getLinkedAccounts() { return linkedAccounts; }
     public void addLinkedAccount(String account) {

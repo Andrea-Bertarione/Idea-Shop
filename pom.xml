@@ -80,6 +80,11 @@
             <artifactId>hypersistence-utils-hibernate-71</artifactId>
             <version>3.11.0</version>
         </dependency>
+        <dependency>
+            <groupId>io.mailtrap</groupId>
+            <artifactId>mailtrap-java</artifactId>
+            <version>1.1.0</version>
+        </dependency>
     </dependencies>
     <build>
         <plugins>

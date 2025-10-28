@@ -67,6 +67,8 @@ public class User_Controller {
 
             String newJwt = userService.build_jwt(user);
             user.setJwtToken(newJwt);
+
+            userService.save_user(user);
             
             ret.setStatus(Status.SUCCESS);
             ret.addData("userInstance", userService.userODT(user));

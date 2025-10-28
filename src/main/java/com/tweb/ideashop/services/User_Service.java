@@ -36,6 +36,7 @@ public class User_Service {
         userCopy.setEmail(user.getEmail());
         userCopy.setJwtToken(user.getJwtToken());
         userCopy.setSubscription(user.getSubscription());
+        userCopy.setAccountActive(user.isAccountActive());
 
         return userCopy;
     }

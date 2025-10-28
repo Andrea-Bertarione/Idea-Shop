@@ -7,6 +7,7 @@ import com.tweb.ideashop.data.requests.Register_Request;
 import com.tweb.ideashop.enums.Status;
 import com.tweb.ideashop.modules.JWT_Verifier;
 import com.tweb.ideashop.modules.Response;
+import com.tweb.ideashop.services.ConfirmationEmail_Service;
 import com.tweb.ideashop.services.User_Service;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -18,10 +19,12 @@ import java.util.UUID;
 @RequestMapping("/auth")
 public class Auth_Controller {
     private final User_Service userService;
+    private final ConfirmationEmail_Service confirmationEmailService;
     private final JWT_Verifier jwtVerifier;
 
-    public Auth_Controller(User_Service userService,  JWT_Verifier jwtVerifier) {
+    public Auth_Controller(User_Service userService, ConfirmationEmail_Service confirmationEmailService,  JWT_Verifier jwtVerifier) {
         this.userService = userService;
+        this.confirmationEmailService = confirmationEmailService;
         this.jwtVerifier = jwtVerifier;
     }
 
@@ -32,8 +35,40 @@ public class Auth_Controller {
             user.setName(req.name);
             user.setEmail(req.email);
             user.setPassword(req.password);
+            user.setAccountActive(false);
+
+            User alreadyExistingUser = null;
+            try {
+                alreadyExistingUser = userService.get_user(req.email);
+            }
+            catch (Exception ignored) {}
+
+            try {
+                if (alreadyExistingUser != null && !alreadyExistingUser.isAccountActive() && confirmationEmailService.getConfirmationEmail(alreadyExistingUser).isEmpty()) {
+                    alreadyExistingUser.setPassword(req.password);
+                    alreadyExistingUser.setName(req.name);
+                    userService.save_user(alreadyExistingUser);
+                    confirmationEmailService.sendConfirmationEmail(alreadyExistingUser);
+
+                    Response ret = new Response(Status.SUCCESS);
+                    ret.addData("id", alreadyExistingUser.getId());
+                    ret.addData("userInstance", userService.userODT(alreadyExistingUser));
+                    ret.addData("message", "Account already exists, but email was never confirmed, resending");
+
+                    return ResponseEntity.ok(ret);
+                }
+            }
+            catch (Exception e) {
+                System.out.println(e.getMessage());
+                Response ret = new Response(Status.ERROR);
+                ret.addData("userInstance", userService.userODT(alreadyExistingUser));
+                ret.addData("errorMessage",  e.getMessage());
+
+                return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ret);
+            }
 
             userService.save_user(user);
+            confirmationEmailService.sendConfirmationEmail(user);
 
             Response ret = new Response(Status.SUCCESS);
             ret.addData("id", user.getId());
@@ -52,6 +87,11 @@ public class Auth_Controller {
     public ResponseEntity<Response> login(@RequestBody Login_Request req){
         try {
             User user = userService.validate_user(req.email, req.password);
+
+            if (!user.isAccountActive()) {
+                throw new RuntimeException("Please activate your account, an email has been sent already");
+            }
+
             user.setJwtToken(userService.build_jwt(user));
 
             userService.save_user(user);
@@ -106,6 +146,7 @@ public class Auth_Controller {
 
             String appJwt = userService.build_jwt(user);
             user.setJwtToken(appJwt);
+            user.setAccountActive(true);
 
             userService.save_user(user);
 
@@ -122,4 +163,25 @@ public class Auth_Controller {
         }
     }
 
+    @GetMapping("/confirm/{confirmId}")
+    public ResponseEntity<Response> confirm(@PathVariable("confirmId") UUID confirmId){
+        try {
+            Response ret = new Response(Status.SUCCESS);
+
+            User user = confirmationEmailService.checkConfirmationEmail(confirmId);
+            user.setAccountActive(true);
+
+            userService.save_user(user);
+
+            confirmationEmailService.deleteConfirmationEmail(confirmId);
+
+            ret.addData("userInstance", userService.userODT(user));
+            return ResponseEntity.ok(ret);
+        }
+        catch (Exception e) {
+            Response ret = new Response(Status.ERROR);
+            ret.addData("errorMessage", e.getMessage());
+            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(ret);
+        }
+    }
 }
