@@ -65,3 +65,6 @@ The responses are sent as JSON and follow this pattern
 | /Users   | /{id}        | get    | returns the informations of a specific user |
 | /Users   | /{id}/delete | delete | delete a user                               |
 | /Users   | /{id}/update | post   | updates the informations of a user          |
+
+
+> Old readme, remember to update
